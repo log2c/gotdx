@@ -14,4 +14,4 @@ pub mod ts;
 pub use breaker::{Breaker, BreakerState};
 pub use client::{CacheClient, CacheOptions, CacheStats};
 pub use kv::{empty_flag, kv_key};
-pub use ts::{live_value, ts_key, TsRange};
+pub use ts::{live_value, ts_key, TimeSeriesItem, TsRange};

@@ -13,6 +13,7 @@ use tokio::sync::Mutex;
 use crate::breaker::Breaker;
 use crate::kv::EMPTY_FAIL;
 use crate::ts::{decode_item, live_value, score_of, ts_key, TimeSeriesItem};
+use gotdx_client::block::{parse_block_flat, parse_block_groups, BlockFlatItem, BlockGroup};
 
 /// Cache-layer errors.
 #[derive(Debug, thiserror::Error)]
@@ -388,6 +389,249 @@ impl CacheClient {
             .collect::<Vec<_>>();
         Ok(Some(window))
     }
+
+    /// Go-compatible stats accessor.
+    #[allow(non_snake_case)]
+    pub fn Stats(&self) -> StatsSnapshot {
+        self.stats()
+    }
+
+    /// Stores time-series items by their score.
+    pub async fn kline_store<T: TimeSeriesItem>(&self, zkey: &str, items: &[T]) -> Result<()> {
+        self.store_ts(zkey, items).await
+    }
+
+    /// Go-compatible alias of [`CacheClient::kline_store`].
+    #[allow(non_snake_case)]
+    pub async fn KLineStore<T: TimeSeriesItem>(&self, zkey: &str, items: &[T]) -> Result<()> {
+        self.kline_store(zkey, items).await
+    }
+
+    /// Upserts the live (unclosed) slot for a time-series key.
+    pub async fn kline_upsert_live<T: TimeSeriesItem>(&self, zkey: &str, item: &T) -> Result<bool> {
+        let mut conn = self.conn.clone();
+        let Some(value) = live_value(item.ts_score(), item) else {
+            return Ok(false);
+        };
+        let live_key = format!("{zkey}:live");
+        redis::cmd("SET")
+            .arg(live_key)
+            .arg(value)
+            .arg("EX")
+            .arg(self.options.live_ttl.as_secs().max(1))
+            .query_async::<()>(&mut conn)
+            .await
+            .map_err(|err| Error::Redis(err.to_string()))?;
+        Ok(true)
+    }
+
+    /// Go-compatible alias of [`CacheClient::kline_upsert_live`].
+    #[allow(non_snake_case)]
+    pub async fn KLineUpsertLive<T: TimeSeriesItem>(&self, zkey: &str, item: &T) -> Result<bool> {
+        self.kline_upsert_live(zkey, item).await
+    }
+
+    /// Reads a time-series window.
+    pub async fn kline_list<T: TimeSeriesItem>(
+        &self,
+        zkey: &str,
+        start: u16,
+        count: u16,
+    ) -> Result<Vec<T>> {
+        Ok(self
+            .read_ts_window(zkey, start, count)
+            .await?
+            .unwrap_or_default())
+    }
+
+    /// Go-compatible alias of [`CacheClient::kline_list`].
+    #[allow(non_snake_case)]
+    pub async fn KLineList<T: TimeSeriesItem>(
+        &self,
+        zkey: &str,
+        start: u16,
+        count: u16,
+    ) -> Result<Vec<T>> {
+        self.kline_list(zkey, start, count).await
+    }
+
+    /// Cached Ex K-line query.
+    pub async fn ex_kline(
+        &self,
+        category: u8,
+        code: &str,
+        period: u16,
+        start: u32,
+        count: u16,
+        times: u16,
+    ) -> Result<Vec<gotdx_client::proto::protocols::ExKLineItem>> {
+        let key = ts_key(
+            &self.options.key_prefix,
+            &format!("ex_kline:{category}:{code}:{period}:{times}"),
+        );
+        if let Some(window) = self.read_ts_window(&key, start as u16, count).await? {
+            if !window.is_empty() {
+                return Ok(window);
+            }
+        }
+        let items = self
+            .source
+            .ex_kline(category, code, period, start, count, times)
+            .await?;
+        self.store_ts(&key, &items).await?;
+        Ok(items)
+    }
+
+    #[allow(non_snake_case)]
+    pub async fn ExGetKLine(
+        &self,
+        category: u8,
+        code: &str,
+        period: u16,
+        start: u32,
+        count: u16,
+        times: u16,
+    ) -> Result<Vec<gotdx_client::proto::protocols::ExKLineItem>> {
+        self.ex_kline(category, code, period, start, count, times)
+            .await
+    }
+
+    pub async fn ex_kline2(
+        &self,
+        category: u8,
+        code: &str,
+        period: u16,
+        start: u32,
+        count: u32,
+        times: u16,
+    ) -> Result<Vec<gotdx_client::proto::protocols::ExKLineItem>> {
+        let key = ts_key(
+            &self.options.key_prefix,
+            &format!("ex_kline2:{category}:{code}:{period}:{times}"),
+        );
+        if let Some(window) = self
+            .read_ts_window(&key, start as u16, count as u16)
+            .await?
+        {
+            if !window.is_empty() {
+                return Ok(window);
+            }
+        }
+        let items = self
+            .source
+            .ex_kline2(category, code, period, start, count, times)
+            .await?;
+        self.store_ts(&key, &items).await?;
+        Ok(items)
+    }
+
+    #[allow(non_snake_case)]
+    pub async fn ExGetKLine2(
+        &self,
+        category: u8,
+        code: &str,
+        period: u16,
+        start: u32,
+        count: u32,
+        times: u16,
+    ) -> Result<Vec<gotdx_client::proto::protocols::ExKLineItem>> {
+        self.ex_kline2(category, code, period, start, count, times)
+            .await
+    }
+
+    #[allow(non_snake_case)]
+    pub async fn ExKLine(
+        &self,
+        category: u8,
+        code: &str,
+        period: u16,
+        start: u32,
+        count: u16,
+        times: u16,
+    ) -> Result<Vec<gotdx_client::proto::protocols::ExKLineItem>> {
+        self.ex_kline(category, code, period, start, count, times)
+            .await
+    }
+
+    /// Cached MAC symbol K-lines.
+    #[allow(clippy::too_many_arguments)]
+    pub async fn mac_symbol_bars(
+        &self,
+        market: u8,
+        code: &str,
+        period: u16,
+        times: u16,
+        start: u32,
+        count: u32,
+        adjust: u16,
+    ) -> Result<Vec<gotdx_client::proto::protocols::MACSymbolBar>> {
+        let key = ts_key(
+            &self.options.key_prefix,
+            &format!("mac_bars:{market}:{code}:{period}:{times}:{adjust}"),
+        );
+        if let Some(window) = self
+            .read_ts_window(&key, start as u16, count as u16)
+            .await?
+        {
+            if !window.is_empty() {
+                return Ok(window);
+            }
+        }
+        let items = self
+            .source
+            .mac_symbol_bars(market, code, period, times, start, count, adjust)
+            .await?;
+        self.store_ts(&key, &items).await?;
+        Ok(items)
+    }
+
+    #[allow(non_snake_case)]
+    #[allow(clippy::too_many_arguments)]
+    pub async fn MACSymbolBars(
+        &self,
+        market: u8,
+        code: &str,
+        period: u16,
+        times: u16,
+        start: u32,
+        count: u32,
+        adjust: u16,
+    ) -> Result<Vec<gotdx_client::proto::protocols::MACSymbolBar>> {
+        self.mac_symbol_bars(market, code, period, times, start, count, adjust)
+            .await
+    }
+
+    /// Cached parsed block file.
+    pub async fn get_parsed_block_file(&self, filename: &str) -> Result<Vec<BlockFlatItem>> {
+        let key = format!("{}:kv:block_flat:{filename}", self.options.key_prefix);
+        let bytes = self
+            .fetch_or_load(&key, || async {
+                self.source.get_block_file(filename).await
+            })
+            .await?;
+        parse_block_flat(&bytes).map_err(Error::Source)
+    }
+
+    #[allow(non_snake_case)]
+    pub async fn GetParsedBlockFile(&self, filename: &str) -> Result<Vec<BlockFlatItem>> {
+        self.get_parsed_block_file(filename).await
+    }
+
+    /// Cached grouped block file.
+    pub async fn get_grouped_block_file(&self, filename: &str) -> Result<Vec<BlockGroup>> {
+        let key = format!("{}:kv:block_group:{filename}", self.options.key_prefix);
+        let bytes = self
+            .fetch_or_load(&key, || async {
+                self.source.get_block_file(filename).await
+            })
+            .await?;
+        parse_block_groups(&bytes).map_err(Error::Source)
+    }
+
+    #[allow(non_snake_case)]
+    pub async fn GetGroupedBlockFile(&self, filename: &str) -> Result<Vec<BlockGroup>> {
+        self.get_grouped_block_file(filename).await
+    }
 }
 
 impl TimeSeriesItem for gotdx_client::proto::protocols::SecurityBar {
@@ -397,6 +641,18 @@ impl TimeSeriesItem for gotdx_client::proto::protocols::SecurityBar {
 }
 
 impl TimeSeriesItem for gotdx_client::proto::protocols::IndexBar {
+    fn ts_score(&self) -> i64 {
+        score_of(self.date_time)
+    }
+}
+
+impl TimeSeriesItem for gotdx_client::proto::protocols::ExKLineItem {
+    fn ts_score(&self) -> i64 {
+        score_of(self.date_time)
+    }
+}
+
+impl TimeSeriesItem for gotdx_client::proto::protocols::MACSymbolBar {
     fn ts_score(&self) -> i64 {
         score_of(self.date_time)
     }
