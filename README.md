@@ -31,6 +31,31 @@
 - 自带 `cmd/webviewer`，不写代码也能直接调方法、填参数、看返回字段。
 - 协议实现、示例和 Web Viewer 已整理为统一风格，便于继续补协议、核字段和排查差异。
 
+<a id="rust"></a>
+## Rust 客户端
+
+仓库内新增了 Rust 重写（`rust/`，M1 垂直切片）：async 内核、可选 blocking 封装、主行情连接池与核心协议，协议请求字节和解析结果由 Go 生成的夹具逐字段校验。完整说明见 [`rust/README.md`](rust/README.md)，进度与未移植能力见 [`rust/parity/STATUS.md`](rust/parity/STATUS.md)。
+
+```rust
+use gotdx::types::Market;
+
+#[tokio::main]
+async fn main() -> gotdx::Result<()> {
+    let client = gotdx::Client::main().timeout_secs(6).build();
+    let count = client.stock_count(Market::SZ.as_u8()).await?;
+    let quotes = client.stock_quotes_detail(&[0], &["000001"]).await?;
+    println!("count={count} quotes={}", quotes.len());
+    client.disconnect().await?;
+    Ok(())
+}
+```
+
+- 运行示例：`cargo run -p gotdx --example stock_quotes`
+- 验证：`cargo test --workspace --features blocking && cargo run -p xtask -- check`
+- 上游同步：`cargo run -p xtask -- sync`，按 [`rust/PORTING.md`](rust/PORTING.md) 处理漂移。
+
+Rust 侧当前覆盖主行情核心协议；Ex/MAC/F10/ICFQS/缓存等已在 `rust/parity/families.toml` 标记为 deferred。
+
 <a id="quickstart"></a>
 ## 快速开始
 
@@ -428,6 +453,7 @@ sub.Subscribe(
 - `client_unified.go` / `client_goods.go`: `Stock* / Ex* / MAC* / Goods*` 高阶统一入口。
 - `cmd/webviewer/`: 浏览器调试界面。
 - `examples/`: 可直接运行的示例。
+- `rust/`: Rust 重写 workspace 与持续追踪工具，详见 `rust/README.md`。
 
 <a id="examples"></a>
 ## 缓存层
@@ -734,6 +760,13 @@ Web Viewer 中的 ICFQS HTTP 原始接口已按 `主题投资`、`行情`、`龙
 
 ```bash
 go test ./...
+```
+
+Rust 测试与一致性检查：
+
+```bash
+cargo test --workspace --features blocking
+cargo run -p xtask -- check
 ```
 
 连接真实站点的集成测试默认跳过；如需开启：

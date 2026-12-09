@@ -1,0 +1,32 @@
+//! Async TDX quote client with a dynamic connection pool and main-market APIs.
+//!
+//! The wire codecs live in `gotdx-proto`; this crate adds options, TCP pool,
+//! circuit breaking, empty-reply node switching and the high-level `Stock*`
+//! convenience methods.
+
+#![deny(unsafe_code)]
+
+#[cfg(feature = "blocking")]
+pub mod blocking;
+pub mod client;
+mod conn;
+pub mod error;
+mod generated;
+mod guard;
+pub mod high;
+pub mod hosts;
+mod low;
+pub mod options;
+
+pub use client::Client;
+pub use error::{Error, Result};
+pub use hosts::{
+    broker_host_addresses, broker_hosts, ex_host_addresses, ex_hosts, fastest_address,
+    fastest_host, icfqs_host_addresses, icfqs_hosts, mac_ex_host_addresses, mac_ex_hosts,
+    mac_host_addresses, mac_hosts, main_host_addresses, main_hosts, probe_addresses, probe_hosts,
+    HostInfo, HostProbeResult,
+};
+pub use options::{ClientBuilder, ClientOptions, Mode};
+
+pub use gotdx_proto as proto;
+pub use gotdx_types as types;

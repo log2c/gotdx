@@ -1,0 +1,68 @@
+# Map every exported Go file into a porting family. First match wins.
+# status: ported | partial | deferred | not_applicable
+# For ported/partial families, min_coverage is the required fraction of Go
+# exported symbols whose normalized name exists in the Rust public surface.
+
+[[family]]
+name = "types"
+globs = ["types/*.go"]
+status = "ported"
+rust_module = "gotdx-types"
+min_coverage = 1.0
+reason = ""
+
+[[family]]
+name = "proto-main"
+status = "partial"
+rust_module = "gotdx-proto"
+min_coverage = 0.55
+requires_fixtures = true
+reason = "M1 main-market codecs only; shared files also contain M2+ types (F10/blocks/files)."
+globs = [
+  "proto/proto.go",
+  "proto/util.go",
+  "proto/hello1.go",
+  "proto/get_security_count.go",
+  "proto/get_security_list.go",
+  "proto/get_security_quotes.go",
+  "proto/get_quotes_list.go",
+  "proto/get_security_bars.go",
+  "proto/get_index_bars.go",
+  "proto/get_minute_time_data.go",
+  "proto/get_history_minute_time_data.go",
+  "proto/get_transaction_data.go",
+  "proto/get_history_transaction_data.go",
+  "proto/get_index_info.go",
+  "proto/get_index_momentum.go",
+  "proto/get_volume_profile.go",
+  "proto/get_company_info.go",
+]
+
+[[family]]
+name = "proto-deferred"
+globs = ["proto/*.go"]
+status = "deferred"
+reason = "Ex/MAC/F10/file/experimental protocols are scheduled for M2-M5."
+
+[[family]]
+name = "client-m1"
+status = "partial"
+rust_module = "gotdx-client"
+min_coverage = 0.35
+reason = "M1 pool/guard/execute + main-market low/high-level methods; remaining methods are M2-M5."
+globs = [
+  "client.go",
+  "options.go",
+  "hosts.go",
+  "client_guard.go",
+  "client_helpers.go",
+  "client_quote.go",
+  "client_unified.go",
+  "doc.go",
+]
+
+[[family]]
+name = "client-deferred"
+globs = ["*.go"]
+status = "deferred"
+reason = "Ex/MAC/F10/file/subscriber/ICFQS/cache and experimental clients are scheduled for later milestones."

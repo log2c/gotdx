@@ -1,0 +1,110 @@
+# gotdx-rs（Rust 客户端，M1 垂直切片）
+
+这是 [`github.com/bensema/gotdx`](https://github.com/bensema/gotdx) 的 Rust 重写。目标是提供与 Go 版**协议字节级兼容**的 async 客户端，并建立一套可长期运行的“上游变更 → 漂移检测 → 移植”机制。
+
+当前进度见 [`parity/STATUS.md`](parity/STATUS.md)。M1 已覆盖：
+
+- 主行情连接池、Hello1 握手、超时/重试、熔断、空数据换节点、后台补连/心跳；
+- 主行情核心协议：证券数量、证券列表、五档报价、排序行情、批量行情、K 线、指数 K 线、分时、历史分时、逐笔、历史逐笔、指数概况、指数动量、成交分布、财务/流通股本；
+- 高阶 `stock_*` 方法（小数位修正、流通股本换手率回填）；
+- async API 与可选 blocking API；
+- 16 个协议夹具（请求字节 + 真实响应帧 + Go 解析结果），由 Rust 测试逐字段对比。
+
+尚未覆盖：扩展市场（Ex）、MAC、F10/文件/板块、ICFQS、Redis 缓存、订阅工厂、Web Viewer。它们已在 `parity/families.toml` 中标记为 deferred。
+
+## 快速开始
+
+```toml
+[dependencies]
+gotdx = { path = "rust/crates/gotdx" }
+tokio = { version = "1", features = ["full"] }
+```
+
+```rust
+use gotdx::types::Market;
+
+#[tokio::main]
+async fn main() -> gotdx::Result<()> {
+    let client = gotdx::Client::main()
+        .timeout_secs(6)
+        .pool_size(3)
+        .build();
+
+    let count = client.stock_count(Market::SZ.as_u8()).await?;
+    let quotes = client
+        .stock_quotes_detail(&[Market::SZ.as_u8()], &["000001"])
+        .await?;
+    println!("count={count} first={:?}", quotes.first());
+
+    client.disconnect().await?;
+    Ok(())
+}
+```
+
+阻塞调用（默认 `blocking` feature）：
+
+```rust
+fn main() -> gotdx::Result<()> {
+    let client = gotdx::blocking::Client::main().timeout_secs(6).build()?;
+    let count = client.stock_count(0)?;
+    println!("count={count}");
+    client.disconnect()?;
+    Ok(())
+}
+```
+
+示例：
+
+```bash
+cargo run -p gotdx --example stock_count
+cargo run -p gotdx --example stock_quotes
+cargo run -p gotdx --example stock_kline
+cargo run -p gotdx --example host_probe
+cargo run -p gotdx --example blocking
+```
+
+## 工作区结构
+
+| 目录 | 职责 |
+| --- | --- |
+| `crates/gotdx-types` | Market/KLineType/分类常量、代码解析、板块判定 |
+| `crates/gotdx-proto` | 报文头、变长价格、GBK、日期、16 个协议编解码 |
+| `crates/gotdx-client` | 选项、连接池、`execute`、熔断、空数据换节点、高阶方法、blocking |
+| `crates/gotdx` | 门面 crate 与 examples |
+| `crates/xtask` | parity 检查、STATUS/DRIFT 生成、同步入口 |
+| `tools/` | 独立 Go module：`rustport inventory/fixtures/hosts` |
+| `fixtures/proto/` | Go 生成的协议夹具，Rust 测试只读 |
+| `parity/` | inventory、families、upstream.lock、STATUS.md |
+
+## 验证
+
+```bash
+cargo fmt --all --check
+cargo clippy --workspace --all-targets --features blocking -- -D warnings
+cargo test --workspace --features blocking
+cargo run -p xtask -- check
+```
+
+真实站点集成示例会联网；CI 只跑离线测试与夹具。
+
+## 持续追踪上游
+
+本仓库的 Rust 代码与 Go 代码放在同一分支，因此上游 Go 变更不会自动消失。追踪闭环：
+
+1. `rust/tools/cmd/rustport inventory` 生成 Go 导出 API 全量清单 `parity/inventory.json`（提交号固定为 `upstream.lock`，Rust-only 提交不会让清单漂移）。
+2. `parity/families.toml` 把每个 Go 文件分族并标注 `ported/partial/deferred`；`xtask check` 校验分类、符号覆盖率、夹具数量与 `STATUS.md` 是否为最新。
+3. `fixtures/proto/` 保存真实响应帧与 Go 解析结果；Rust 测试对比请求字节与解析 JSON。
+4. 上游更新后执行 `cargo xtask sync`，重新生成清单并输出缺失符号；按 [`PORTING.md`](PORTING.md) 逐项移植，最后 `cargo xtask check` 全绿。
+
+命名映射规则：Go 导出符号 → Rust snake_case/PascalCase 的规范化比较（忽略大小写与下划线）；确需改名的在 `PORTING.md` 记录。协议结构体用 `serde(rename_all = "PascalCase")` 输出与 Go 字段名一致的 JSON，便于夹具对比。
+
+## 限制
+
+- M1 的 rebalance 只更新可达候选集，尚未实现“显著更快节点切换”的完整策略；
+- `StockKLine930` 的 09:30 首线重建、`Subscriber`、`StockF10` 等尚未移植；
+- Ex/MAC/cache/ICFQS 尚未实现，对应家族在 `STATUS.md` 中标为 deferred；
+- blocking 客户端不能在已有 Tokio runtime 内调用，会返回明确错误。
+
+## License
+
+MIT，与上游一致。

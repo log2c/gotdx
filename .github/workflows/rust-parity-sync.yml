@@ -1,0 +1,55 @@
+name: rust-upstream-sync
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 2 * * 1"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: merge upstream
+        run: |
+          git config user.name "gotdx rust sync"
+          git config user.email "rust-sync@users.noreply.github.com"
+          if ! git remote get-url upstream >/dev/null 2>&1; then
+            git remote add upstream https://github.com/bensema/gotdx.git
+          fi
+          git fetch upstream
+          git merge --no-edit upstream/main
+      - name: sync tooling
+        run: |
+          go mod download
+          (cd rust/tools && go mod download)
+          (cd rust/tools && go run ./cmd/rustport inventory -out ../parity/inventory.json)
+          (cd rust && cargo run -p xtask -- sync)
+          (cd rust && cargo run -p xtask -- status)
+      - name: test
+        run: (cd rust && cargo test --workspace --features blocking)
+      - name: parity check (report only)
+        continue-on-error: true
+        run: (cd rust && cargo run -p xtask -- check)
+      - uses: peter-evans/create-pull-request@v6
+        with:
+          branch: chore/rust-upstream-sync
+          title: "chore(rust): sync upstream Go and refresh parity inventory"
+          body: |
+            Automated upstream sync.
+
+            Review `rust/parity/DRIFT.md` and follow `rust/PORTING.md` before merging.
+            `cargo xtask check` may fail until the drifted symbols are ported or
+            explicitly re-classified in `rust/parity/families.toml`.
+          commit-message: "chore(rust): sync upstream and refresh parity"

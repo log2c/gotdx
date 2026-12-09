@@ -1,0 +1,181 @@
+{
+  "Count": 2,
+  "List": [
+    {
+      "Active1": 1324,
+      "Active2": 1324,
+      "Amount": 936208448,
+      "Ask1": 12.1,
+      "Ask2": 12.11,
+      "Ask3": 12.12,
+      "Ask4": 12.13,
+      "Ask5": 12.14,
+      "AskLevels": [
+        {
+          "Price": 12.1,
+          "Vol": 920
+        },
+        {
+          "Price": 12.11,
+          "Vol": 1712
+        },
+        {
+          "Price": 12.12,
+          "Vol": 4706
+        },
+        {
+          "Price": 12.13,
+          "Vol": 5381
+        },
+        {
+          "Price": 12.14,
+          "Vol": 3800
+        }
+      ],
+      "AskVol1": 920,
+      "AskVol2": 1712,
+      "AskVol3": 4706,
+      "AskVol4": 5381,
+      "AskVol5": 3800,
+      "BVol": 338320,
+      "Bid1": 12.09,
+      "Bid2": 12.08,
+      "Bid3": 12.07,
+      "Bid4": 12.06,
+      "Bid5": 12.05,
+      "BidLevels": [
+        {
+          "Price": 12.09,
+          "Vol": 852
+        },
+        {
+          "Price": 12.08,
+          "Vol": 2432
+        },
+        {
+          "Price": 12.07,
+          "Vol": 1811
+        },
+        {
+          "Price": 12.06,
+          "Vol": 2263
+        },
+        {
+          "Price": 12.05,
+          "Vol": 5731
+        }
+      ],
+      "BidVol1": 852,
+      "BidVol2": 2432,
+      "BidVol3": 1811,
+      "BidVol4": 2263,
+      "BidVol5": 5731,
+      "Close": 12.09,
+      "Code": "000001",
+      "CurVol": 112,
+      "High": 12.2,
+      "Low": 11.93,
+      "Market": 0,
+      "NegPrice": -12.09,
+      "Open": 12.16,
+      "OpenAmount": 49807,
+      "PreClose": 12.19,
+      "Price": 12.09,
+      "Rate": 0,
+      "SAmount": 0,
+      "SVol": 439819,
+      "ServerTime": "10:36:05.352",
+      "Turnover": 0,
+      "Unknown": 5325,
+      "Vol": 778138
+    },
+    {
+      "Active1": 1227,
+      "Active2": 1227,
+      "Amount": 1875403008,
+      "Ask1": 1519.18,
+      "Ask2": 1519.56,
+      "Ask3": 1519.58,
+      "Ask4": 1520,
+      "Ask5": 1520.6,
+      "AskLevels": [
+        {
+          "Price": 1519.18,
+          "Vol": 1
+        },
+        {
+          "Price": 1519.56,
+          "Vol": 3
+        },
+        {
+          "Price": 1519.58,
+          "Vol": 1
+        },
+        {
+          "Price": 1520,
+          "Vol": 12
+        },
+        {
+          "Price": 1520.6,
+          "Vol": 1
+        }
+      ],
+      "AskVol1": 1,
+      "AskVol2": 3,
+      "AskVol3": 1,
+      "AskVol4": 12,
+      "AskVol5": 1,
+      "BVol": 7270,
+      "Bid1": 1518.2,
+      "Bid2": 1518,
+      "Bid3": 1517.6,
+      "Bid4": 1517.54,
+      "Bid5": 1517.5,
+      "BidLevels": [
+        {
+          "Price": 1518.2,
+          "Vol": 3
+        },
+        {
+          "Price": 1518,
+          "Vol": 14
+        },
+        {
+          "Price": 1517.6,
+          "Vol": 1
+        },
+        {
+          "Price": 1517.54,
+          "Vol": 1
+        },
+        {
+          "Price": 1517.5,
+          "Vol": 1
+        }
+      ],
+      "BidVol1": 3,
+      "BidVol2": 14,
+      "BidVol3": 1,
+      "BidVol4": 1,
+      "BidVol5": 1,
+      "Close": 1518.23,
+      "Code": "600519",
+      "CurVol": 3,
+      "High": 1523,
+      "Low": 1503.1,
+      "Market": 1,
+      "NegPrice": -1518.23,
+      "Open": 1510,
+      "OpenAmount": 723290,
+      "PreClose": 1502,
+      "Price": 1518.23,
+      "Rate": -0.01,
+      "SAmount": -31,
+      "SVol": 5118,
+      "ServerTime": "10:21:02.267",
+      "Turnover": 0,
+      "Unknown": 5453,
+      "Vol": 12387
+    }
+  ]
+}

@@ -1,0 +1,205 @@
+{
+  "Count": 20,
+  "List": [
+    {
+      "Action": "BUY",
+      "BuyOrSell": 0,
+      "Num": 3,
+      "Price": 12.12,
+      "Time": "10:35",
+      "Trans": 3,
+      "Unknown": 0,
+      "Vol": 27
+    },
+    {
+      "Action": "SELL",
+      "BuyOrSell": 1,
+      "Num": 233,
+      "Price": 12.11,
+      "Time": "10:35",
+      "Trans": 233,
+      "Unknown": 0,
+      "Vol": 2517
+    },
+    {
+      "Action": "SELL",
+      "BuyOrSell": 1,
+      "Num": 28,
+      "Price": 12.11,
+      "Time": "10:35",
+      "Trans": 28,
+      "Unknown": 0,
+      "Vol": 177
+    },
+    {
+      "Action": "SELL",
+      "BuyOrSell": 1,
+      "Num": 21,
+      "Price": 12.11,
+      "Time": "10:35",
+      "Trans": 21,
+      "Unknown": 0,
+      "Vol": 57
+    },
+    {
+      "Action": "SELL",
+      "BuyOrSell": 1,
+      "Num": 34,
+      "Price": 12.11,
+      "Time": "10:35",
+      "Trans": 34,
+      "Unknown": 0,
+      "Vol": 143
+    },
+    {
+      "Action": "BUY",
+      "BuyOrSell": 0,
+      "Num": 5,
+      "Price": 12.11,
+      "Time": "10:35",
+      "Trans": 5,
+      "Unknown": 0,
+      "Vol": 10
+    },
+    {
+      "Action": "SELL",
+      "BuyOrSell": 1,
+      "Num": 3,
+      "Price": 12.1,
+      "Time": "10:35",
+      "Trans": 3,
+      "Unknown": 0,
+      "Vol": 23
+    },
+    {
+      "Action": "SELL",
+      "BuyOrSell": 1,
+      "Num": 15,
+      "Price": 12.1,
+      "Time": "10:35",
+      "Trans": 15,
+      "Unknown": 0,
+      "Vol": 160
+    },
+    {
+      "Action": "BUY",
+      "BuyOrSell": 0,
+      "Num": 126,
+      "Price": 12.11,
+      "Time": "10:35",
+      "Trans": 126,
+      "Unknown": 0,
+      "Vol": 437
+    },
+    {
+      "Action": "SELL",
+      "BuyOrSell": 1,
+      "Num": 13,
+      "Price": 12.1,
+      "Time": "10:35",
+      "Trans": 13,
+      "Unknown": 0,
+      "Vol": 72
+    },
+    {
+      "Action": "SELL",
+      "BuyOrSell": 1,
+      "Num": 31,
+      "Price": 12.1,
+      "Time": "10:35",
+      "Trans": 31,
+      "Unknown": 0,
+      "Vol": 113
+    },
+    {
+      "Action": "BUY",
+      "BuyOrSell": 0,
+      "Num": 9,
+      "Price": 12.1,
+      "Time": "10:36",
+      "Trans": 9,
+      "Unknown": 0,
+      "Vol": 115
+    },
+    {
+      "Action": "BUY",
+      "BuyOrSell": 0,
+      "Num": 9,
+      "Price": 12.1,
+      "Time": "10:36",
+      "Trans": 9,
+      "Unknown": 0,
+      "Vol": 107
+    },
+    {
+      "Action": "SELL",
+      "BuyOrSell": 1,
+      "Num": 4,
+      "Price": 12.09,
+      "Time": "10:36",
+      "Trans": 4,
+      "Unknown": 0,
+      "Vol": 55
+    },
+    {
+      "Action": "SELL",
+      "BuyOrSell": 1,
+      "Num": 16,
+      "Price": 12.09,
+      "Time": "10:36",
+      "Trans": 16,
+      "Unknown": 0,
+      "Vol": 101
+    },
+    {
+      "Action": "BUY",
+      "BuyOrSell": 0,
+      "Num": 1,
+      "Price": 12.1,
+      "Time": "10:36",
+      "Trans": 1,
+      "Unknown": 0,
+      "Vol": 60
+    },
+    {
+      "Action": "SELL",
+      "BuyOrSell": 1,
+      "Num": 7,
+      "Price": 12.09,
+      "Time": "10:36",
+      "Trans": 7,
+      "Unknown": 0,
+      "Vol": 73
+    },
+    {
+      "Action": "SELL",
+      "BuyOrSell": 1,
+      "Num": 3,
+      "Price": 12.09,
+      "Time": "10:36",
+      "Trans": 3,
+      "Unknown": 0,
+      "Vol": 8
+    },
+    {
+      "Action": "SELL",
+      "BuyOrSell": 1,
+      "Num": 2,
+      "Price": 12.09,
+      "Time": "10:36",
+      "Trans": 2,
+      "Unknown": 0,
+      "Vol": 112
+    },
+    {
+      "Action": "BUY",
+      "BuyOrSell": 0,
+      "Num": 5,
+      "Price": 12.1,
+      "Time": "10:36",
+      "Trans": 5,
+      "Unknown": 0,
+      "Vol": 30
+    }
+  ]
+}

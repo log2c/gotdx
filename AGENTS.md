@@ -99,7 +99,27 @@
 - 不要把猜测写进注释、文档或 README 当成事实
 - 不要引入与仓库规模不匹配的新抽象或新依赖
 
-## 8. 常用命令
+## 8. Rust 侧（`rust/`）
+
+Rust 重写与 Go 上游同仓库、同分支，详见 `rust/README.md` 与 `rust/PORTING.md`。
+
+- 目录：`rust/crates/{gotdx,gotdx-types,gotdx-proto,gotdx-client,xtask}`，Go 生成工具在 `rust/tools/`。
+- 命令：
+  ```bash
+  cd rust
+  cargo fmt --all
+  cargo clippy --workspace --all-targets --features blocking -- -D warnings
+  cargo test --workspace --features blocking
+  cargo run -p xtask -- check
+  ```
+- 修改 Go 导出 API、`proto/` 或 `types/` 后，必须重新生成 `rust/parity/inventory.json`：
+  ```bash
+  cd rust/tools && go run ./cmd/rustport inventory -out ../parity/inventory.json
+  ```
+- 新增协议默认走 `rust/PORTING.md` 的 `inventory -> families -> fixture -> codec -> test -> client -> docs` 链路；夹具只能由 Go 工具生成。
+- Rust 侧未完成能力必须在 `rust/parity/families.toml` 标 `partial/deferred` 并写原因，禁止标成 `ported`。
+
+## 9. 常用命令
 
 ```bash
 rg "pattern"

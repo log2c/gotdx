@@ -130,3 +130,12 @@
 - 新增或修改的公开能力已有测试、示例和文档覆盖
 - README、示例、Web Viewer 与代码实现一致
 - 若本次涉及新增协议，已完成 `proto + client + webviewer + examples + README` 全链路补齐
+
+## 14. Rust 侧约束
+
+- Rust 是 Go 协议实现的等价重写，不改变线上字段语义；请求字节必须与 Go 一致，响应字段必须与夹具 `expected.json` 一致。
+- `rust/fixtures/`、`rust/parity/inventory.json`、`rust/parity/STATUS.md` 是生成物，禁止手改；生成器在 `rust/tools/` 与 `rust/crates/xtask`。
+- Go 导出 API 变化后必须同步 inventory；CI 的 `git diff --exit-code rust/parity/inventory.json` 与 `cargo xtask check` 是门禁。
+- 库代码不得用 `panic!` 处理业务错误；错误统一经 `Error` 返回。除已验证的 socket 选项外禁止 `unsafe`（workspace 已 deny）。
+- 新增依赖需说明收益；blocking 代码不得在 async runtime 内执行。
+- 未完成能力必须标 `partial/deferred`，不得在 `STATUS.md` 或 README 中虚报完成。

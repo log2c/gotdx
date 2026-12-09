@@ -1,0 +1,88 @@
+{
+  "Block": 0,
+  "Count": 2,
+  "List": [
+    {
+      "Active1": 1324,
+      "Active2": 1324,
+      "Amount": 936208448,
+      "AskLevels": [
+        {
+          "Price": 12.1,
+          "Vol": 1148
+        }
+      ],
+      "BidLevels": [
+        {
+          "Price": 12.09,
+          "Vol": 924
+        }
+      ],
+      "Close": 12.09,
+      "Code": "000001",
+      "CurVol": 112,
+      "Depth": -10.717168807983398,
+      "High": 12.2,
+      "InVol": 439819,
+      "Low": 11.93,
+      "Market": 0,
+      "Min2Amount": 5625920,
+      "NegPrice": -12.09,
+      "Open": 12.16,
+      "OpenAmount": 49807,
+      "OpeningRush": 0.08,
+      "OutVol": 338320,
+      "PreClose": 12.19,
+      "Price": 12.09,
+      "RiseSpeed": 0,
+      "SAmount": 0,
+      "ServerTime": "10:36:07.152",
+      "ShortTurnover": 0.05,
+      "Turnover": 0,
+      "Unknown": 5325,
+      "Vol": 778138,
+      "VolRiseSpeed": 0.6649165153503418
+    },
+    {
+      "Active1": 1227,
+      "Active2": 1227,
+      "Amount": 1875403008,
+      "AskLevels": [
+        {
+          "Price": 1519.18,
+          "Vol": 1
+        }
+      ],
+      "BidLevels": [
+        {
+          "Price": 1518.2,
+          "Vol": 3
+        }
+      ],
+      "Close": 1518.23,
+      "Code": "600519",
+      "CurVol": 3,
+      "Depth": 5.263157844543457,
+      "High": 1523,
+      "InVol": 5118,
+      "Low": 1503.1,
+      "Market": 1,
+      "Min2Amount": 22798336,
+      "NegPrice": -1518.23,
+      "Open": 1510,
+      "OpenAmount": 723290,
+      "OpeningRush": -0.12,
+      "OutVol": 7270,
+      "PreClose": 1502,
+      "Price": 1518.23,
+      "RiseSpeed": -0.01,
+      "SAmount": -31,
+      "ServerTime": "10:21:02.267",
+      "ShortTurnover": 0.02,
+      "Turnover": 0,
+      "Unknown": 5453,
+      "Vol": 12387,
+      "VolRiseSpeed": 1.2665895223617554
+    }
+  ]
+}

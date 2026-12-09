@@ -1,3 +1,10 @@
 .idea
 *.sum
 *.vscode
+# Rust
+rust/target/
+rust/.toolchain/
+rust/.cargo/
+rust/.rustup/
+!rust/tools/go.sum
+rust/tools/rustport
