@@ -114,6 +114,18 @@ impl GetSecurityBars {
         &self.request
     }
 
+    pub fn new_offset(request: GetSecurityBarsRequest) -> Self {
+        let mut protocol = Self::new(request);
+        protocol.header.method = KMSG_SECURITYBARS_OFFSET;
+        protocol
+    }
+
+    pub fn with_seq_offset(request: GetSecurityBarsRequest, seq_id: u32) -> Self {
+        let mut protocol = Self::with_seq(request, seq_id);
+        protocol.header.method = KMSG_SECURITYBARS_OFFSET;
+        protocol
+    }
+
     fn encode_payload(&self) -> Vec<u8> {
         let mut payload = Vec::with_capacity(26);
         payload.extend_from_slice(&self.request.market.to_le_bytes());
@@ -446,6 +458,50 @@ impl Protocol for GetIndexBars {
         fix_kline_time_index_bar(&mut list);
         count = count.saturating_sub(1);
         Ok(GetIndexBarsReply { count, list })
+    }
+
+    fn is_empty_reply(reply: &Self::Reply) -> bool {
+        reply.count == 0
+    }
+}
+
+/// Offset-encoded K-line protocol (same wire layout, delta prices).
+#[derive(Debug, Clone)]
+pub struct GetSecurityBarsOffset {
+    inner: GetSecurityBars,
+}
+
+impl GetSecurityBarsOffset {
+    pub fn new(request: GetSecurityBarsRequest) -> Self {
+        Self {
+            inner: GetSecurityBars::new_offset(request),
+        }
+    }
+
+    pub fn with_seq(request: GetSecurityBarsRequest, seq_id: u32) -> Self {
+        Self {
+            inner: GetSecurityBars::with_seq_offset(request, seq_id),
+        }
+    }
+
+    pub fn request(&self) -> &GetSecurityBarsRequest {
+        self.inner.request()
+    }
+}
+
+impl Protocol for GetSecurityBarsOffset {
+    type Reply = GetSecurityBarsReply;
+
+    fn method(&self) -> u16 {
+        KMSG_SECURITYBARS_OFFSET
+    }
+
+    fn build_request(&self) -> Result<Vec<u8>> {
+        self.inner.build_request()
+    }
+
+    fn parse_response(&self, header: &RespHeader, data: &[u8]) -> Result<Self::Reply> {
+        self.inner.parse_response(header, data)
     }
 
     fn is_empty_reply(reply: &Self::Reply) -> bool {

@@ -54,7 +54,7 @@ async fn main() -> gotdx::Result<()> {
 - 验证：`cargo test --workspace --features blocking && cargo run -p xtask -- check`
 - 上游同步：`cargo run -p xtask -- sync`，按 [`rust/PORTING.md`](rust/PORTING.md) 处理漂移。
 
-Rust 侧当前覆盖主行情核心与 M2 补全协议；F10/Ex/MAC/ICFQS/缓存等已在 `rust/parity/families.toml` 标记为 deferred。
+Rust 侧当前覆盖主行情核心与 M2 补全协议；Ex/MAC/ICFQS/缓存等已在 `rust/parity/families.toml` 标记为 deferred。
 
 <a id="quickstart"></a>
 ## 快速开始

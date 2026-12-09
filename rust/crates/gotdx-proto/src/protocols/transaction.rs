@@ -119,7 +119,7 @@ impl Protocol for GetTransactionData {
     }
 }
 
-pub(crate) fn action_from_code(code: i64) -> String {
+pub fn action_from_code(code: i64) -> String {
     match code {
         0 => "BUY".to_string(),
         1 => "SELL".to_string(),

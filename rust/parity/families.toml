@@ -44,7 +44,7 @@ name = "proto-m2"
 status = "ported"
 rust_module = "gotdx-proto"
 min_coverage = 0.95
-reason = "M2 auction/rank/unusual/sampling/encrypted/old-list/history-orders codecs; chart-sampling live fixture unavailable on tested hosts."
+reason = "M2 main-market codecs (auction/rank/unusual/encrypted/old-list/orders/files/server/offset/with-trans); chart-sampling live fixture unavailable on tested hosts."
 globs = [
   "proto/get_auction.go",
   "proto/get_top_board.go",
@@ -53,7 +53,19 @@ globs = [
   "proto/get_quotes_encrypt.go",
   "proto/get_security_list_old.go",
   "proto/get_history_orders.go",
+  "proto/get_file.go",
+  "proto/server.go",
+  "proto/get_security_bars_offset.go",
+  "proto/get_history_transaction_data_trans.go",
 ]
+
+[[family]]
+name = "proto-experimental"
+status = "partial"
+rust_module = "gotdx-proto"
+min_coverage = 0.35
+reason = "Raw main protocols and Feature452 are ported; Ex experiment messages remain for M3."
+globs = ["proto/experimental.go"]
 
 [[family]]
 name = "proto-deferred"

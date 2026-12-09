@@ -4,12 +4,16 @@ use std::collections::{HashMap, HashSet};
 
 use gotdx_proto::protocols::{
     AuctionData, CompanyCategory, EncryptedQuoteItem, GetFinanceInfoReply, GetHistoryOrdersReply,
-    GetIndexBarsReply, GetIndexInfoReply, GetQuotesListReply, GetQuotesReply, GetSecurityBarsReply,
-    GetSecurityQuotesReply, GetTopBoardReply, GetTransactionDataReply, GetVolumeProfileReply,
-    HistoryMinuteTimeData, HistoryOrderData, HistoryTransactionData, MinuteTimeData, QuoteListItem,
+    GetHistoryTransactionDataWithTransReply, GetIndexBarsReply, GetIndexInfoReply,
+    GetQuotesListReply, GetQuotesReply, GetSecurityBarsReply, GetSecurityQuotesReply,
+    GetTopBoardReply, GetTransactionDataReply, GetVolumeProfileReply, HistoryMinuteTimeData,
+    HistoryOrderData, HistoryTransactionData, MinuteTimeData, QuoteListItem, RawDataReply,
     Security, SecurityBar, SecurityQuote, TransactionData, UnusualData, XDXRItem,
 };
 
+use crate::block::{
+    parse_block_flat, parse_block_groups, parse_csv, parse_table, BlockFlatItem, BlockGroup,
+};
 use crate::client::Client;
 use crate::error::Result;
 
@@ -430,6 +434,195 @@ impl Client {
             }
         }
         Ok(reply)
+    }
+
+    /// Downloads a full remote file in chunks.
+    pub async fn download_full_file(&self, filename: &str, size: u32) -> Result<Vec<u8>> {
+        let limit = if size == 0 {
+            self.get_file_meta(filename)
+                .await
+                .map(|meta| meta.size)
+                .unwrap_or(0)
+        } else {
+            size
+        };
+        let mut result = Vec::new();
+        let mut downloaded = 0u32;
+        loop {
+            let reply = self
+                .download_file(
+                    filename,
+                    downloaded,
+                    u32::from(gotdx_types::constants::DefaultDownloadSize),
+                )
+                .await?;
+            if reply.size == 0 {
+                break;
+            }
+            result.extend_from_slice(&reply.data);
+            downloaded = downloaded.saturating_add(reply.size);
+            if limit != 0 && downloaded >= limit {
+                break;
+            }
+        }
+        Ok(result)
+    }
+
+    /// Downloads a full block file and returns its bytes.
+    pub async fn get_block_file(&self, filename: &str) -> Result<Vec<u8>> {
+        let meta = self.get_file_meta(filename).await?;
+        self.download_full_file(filename, meta.size).await
+    }
+
+    /// Downloads a pipe-delimited table file.
+    pub async fn get_table_file(&self, filename: &str) -> Result<Vec<Vec<String>>> {
+        let content = self.download_full_file(filename, 0).await?;
+        Ok(parse_table(&String::from_utf8_lossy(&content)))
+    }
+
+    /// Downloads and parses a CSV file.
+    pub async fn get_csv_file(&self, filename: &str) -> Result<Vec<Vec<String>>> {
+        let content = self.download_full_file(filename, 0).await?;
+        Ok(parse_csv(&String::from_utf8_lossy(&content)))
+    }
+
+    /// Downloads and flattens a block file.
+    pub async fn get_parsed_block_file(&self, filename: &str) -> Result<Vec<BlockFlatItem>> {
+        let content = self.get_block_file(filename).await?;
+        parse_block_flat(&content)
+    }
+
+    /// Downloads and groups a block file.
+    pub async fn get_grouped_block_file(&self, filename: &str) -> Result<Vec<BlockGroup>> {
+        let content = self.get_block_file(filename).await?;
+        parse_block_groups(&content)
+    }
+
+    /// Alias of [`Client::get_parsed_block_file`].
+    pub async fn stock_block(&self, filename: &str) -> Result<Vec<BlockFlatItem>> {
+        self.get_parsed_block_file(filename).await
+    }
+
+    /// Alias of [`Client::get_grouped_block_file`].
+    pub async fn stock_grouped_block(&self, filename: &str) -> Result<Vec<BlockGroup>> {
+        self.get_grouped_block_file(filename).await
+    }
+
+    /// Feature452 experimental records.
+    pub async fn stock_feature452(
+        &self,
+        start: u32,
+        count: u32,
+    ) -> Result<Vec<gotdx_proto::protocols::SecurityFeature452Item>> {
+        Ok(self.get_security_feature452(start, count).await?.list)
+    }
+
+    /// Offset-encoded K-lines with turnover correction.
+    #[allow(clippy::too_many_arguments)]
+    pub async fn stock_kline_offset(
+        &self,
+        category: u16,
+        market: u8,
+        code: &str,
+        start: u16,
+        count: u16,
+        times: u16,
+        adjust: u16,
+    ) -> Result<Vec<SecurityBar>> {
+        let reply = self
+            .get_security_bars_offset(category, market, code, start, count, times, adjust)
+            .await?;
+        let mut list = reply.list;
+        apply_turnover_to_bars(
+            &mut list,
+            self.load_float_shares_map(&[(market, code.to_string())])
+                .await
+                .get(&(market, code.to_string()))
+                .copied()
+                .unwrap_or(0.0),
+        );
+        Ok(list)
+    }
+
+    /// Direction-aware historical transactions for one page.
+    pub async fn stock_history_transaction_with_trans(
+        &self,
+        date: u32,
+        market: u8,
+        code: &str,
+        start: u16,
+        count: u16,
+    ) -> Result<GetHistoryTransactionDataWithTransReply> {
+        self.get_history_transaction_data_with_trans(date, market, code, start, count)
+            .await
+    }
+
+    /// Direction-aware historical transactions, all pages.
+    pub async fn stock_history_full_transaction_with_trans(
+        &self,
+        date: u32,
+        market: u8,
+        code: &str,
+    ) -> Result<Vec<gotdx_proto::protocols::HistoryTransactionDataWithTrans>> {
+        let page = 600u16;
+        let mut out = Vec::new();
+        let mut start = 0u16;
+        loop {
+            let reply = self
+                .get_history_transaction_data_with_trans(date, market, code, start, page)
+                .await?;
+            let count = reply.count;
+            let mut merged = reply.list;
+            merged.extend(out);
+            out = merged;
+            if count < page {
+                break;
+            }
+            start = start.saturating_add(page);
+        }
+        Ok(out)
+    }
+
+    async fn execute_raw_protocol(
+        &self,
+        protocol: &impl gotdx_proto::protocols::Protocol<Reply = RawDataReply>,
+    ) -> Result<RawDataReply> {
+        self.execute(protocol).await
+    }
+
+    pub async fn main_todo_b(&self) -> Result<RawDataReply> {
+        let protocol = gotdx_proto::protocols::todo_b();
+        self.execute_raw_protocol(&protocol).await
+    }
+
+    pub async fn main_todo_fde(&self) -> Result<RawDataReply> {
+        let protocol = gotdx_proto::protocols::todo_fde();
+        self.execute_raw_protocol(&protocol).await
+    }
+
+    pub async fn main_client_264b(&self) -> Result<RawDataReply> {
+        let protocol = gotdx_proto::protocols::client_264b();
+        self.execute_raw_protocol(&protocol).await
+    }
+
+    pub async fn main_client_26ac(&self) -> Result<RawDataReply> {
+        let protocol = gotdx_proto::protocols::client_26ac();
+        self.execute_raw_protocol(&protocol).await
+    }
+
+    pub async fn main_client_26ad(&self) -> Result<RawDataReply> {
+        let protocol = gotdx_proto::protocols::client_26ad();
+        self.execute_raw_protocol(&protocol).await
+    }
+
+    pub async fn main_client_26ae(&self) -> Result<RawDataReply> {
+        let protocol = gotdx_proto::protocols::client_26ae();
+        self.execute_raw_protocol(&protocol).await
+    }
+
+    pub async fn main_client_26b1(&self) -> Result<RawDataReply> {
+        let protocol = gotdx_proto::protocols::client_26b1();
+        self.execute_raw_protocol(&protocol).await
     }
 
     /// Returns F10 categories for one security.

@@ -6,6 +6,7 @@
 
 #![deny(unsafe_code)]
 
+pub mod block;
 #[cfg(feature = "blocking")]
 pub mod blocking;
 pub mod client;
@@ -18,7 +19,9 @@ pub mod hosts;
 mod low;
 pub mod options;
 pub mod subscribe;
+pub mod table;
 
+pub use block::{parse_block_flat, parse_block_groups, BlockFlatItem, BlockGroup};
 pub use client::Client;
 pub use error::{Error, Result};
 pub use hosts::{

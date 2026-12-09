@@ -1,15 +1,18 @@
 //! Low-level `Get*` protocol methods on [`crate::Client`].
 
 use gotdx_proto::protocols::{
-    GetAuction, GetAuctionRequest, GetChartSampling, GetChartSamplingRequest, GetCompanyCategory,
-    GetCompanyCategoryRequest, GetCompanyContent, GetCompanyContentRequest, GetFinanceInfo,
-    GetFinanceInfoRequest, GetHistoryOrders, GetHistoryOrdersRequest, GetQuotes, GetQuotesEncrypt,
+    Announcement, DownloadFile, DownloadFileRequest, ExchangeAnnouncement, GetAuction,
+    GetAuctionRequest, GetChartSampling, GetChartSamplingRequest, GetCompanyCategory,
+    GetCompanyCategoryRequest, GetCompanyContent, GetCompanyContentRequest, GetFileMeta,
+    GetFileMetaRequest, GetFinanceInfo, GetFinanceInfoRequest, GetHistoryOrders,
+    GetHistoryOrdersRequest, GetHistoryTransactionDataWithTrans, GetQuotes, GetQuotesEncrypt,
     GetQuotesEncryptRequest, GetQuotesList, GetQuotesListRequest, GetQuotesRequest,
-    GetSecurityBars, GetSecurityBarsRequest, GetSecurityCount, GetSecurityCountRequest,
-    GetSecurityList, GetSecurityListOld, GetSecurityListOldRequest, GetSecurityListRequest,
-    GetSecurityQuotes, GetSecurityQuotesRequest, GetTopBoard, GetTopBoardRequest,
-    GetTransactionData, GetTransactionDataRequest, GetUnusual, GetUnusualRequest, GetXDXRInfo,
-    GetXDXRInfoRequest,
+    GetSecurityBars, GetSecurityBarsOffset, GetSecurityBarsRequest, GetSecurityCount,
+    GetSecurityCountRequest, GetSecurityFeature452, GetSecurityFeature452Request, GetSecurityList,
+    GetSecurityListOld, GetSecurityListOldRequest, GetSecurityListRequest, GetSecurityQuotes,
+    GetSecurityQuotesRequest, GetTopBoard, GetTopBoardRequest, GetTransactionData,
+    GetTransactionDataRequest, GetUnusual, GetUnusualRequest, GetXDXRInfo, GetXDXRInfoRequest,
+    HeartBeat, Info,
 };
 use gotdx_proto::protocols::{
     GetHistoryMinuteTimeData, GetHistoryMinuteTimeDataRequest, GetHistoryTransactionData,
@@ -449,6 +452,126 @@ impl Client {
             one: 1,
             market,
             code: gotdx_proto::protocols::code6(code),
+        });
+        self.execute(&protocol).await
+    }
+
+    /// Low-level file metadata query.
+    pub async fn get_file_meta(
+        &self,
+        filename: &str,
+    ) -> Result<gotdx_proto::protocols::GetFileMetaReply> {
+        self.ensure_connected().await?;
+        let mut name = [0u8; 40];
+        let bytes = filename.as_bytes();
+        name[..bytes.len().min(40)].copy_from_slice(&bytes[..bytes.len().min(40)]);
+        let protocol = GetFileMeta::new(GetFileMetaRequest { filename: name });
+        self.execute(&protocol).await
+    }
+
+    /// Low-level chunked file download.
+    pub async fn download_file(
+        &self,
+        filename: &str,
+        start: u32,
+        size: u32,
+    ) -> Result<gotdx_proto::protocols::DownloadFileReply> {
+        self.ensure_connected().await?;
+        let mut name = [0u8; 300];
+        let bytes = filename.as_bytes();
+        name[..bytes.len().min(300)].copy_from_slice(&bytes[..bytes.len().min(300)]);
+        let protocol = DownloadFile::new(DownloadFileRequest {
+            start,
+            size,
+            filename: name,
+        });
+        self.execute(&protocol).await
+    }
+
+    /// Low-level heartbeat query.
+    pub async fn get_server_heartbeat(&self) -> Result<gotdx_proto::protocols::HeartBeatReply> {
+        self.ensure_connected().await?;
+        self.execute(&HeartBeat::new()).await
+    }
+
+    /// Low-level exchange announcement query.
+    pub async fn get_exchange_announcement(
+        &self,
+    ) -> Result<gotdx_proto::protocols::ExchangeAnnouncementReply> {
+        self.ensure_connected().await?;
+        self.execute(&ExchangeAnnouncement::new()).await
+    }
+
+    /// Low-level service announcement query.
+    pub async fn get_announcement(&self) -> Result<gotdx_proto::protocols::AnnouncementReply> {
+        self.ensure_connected().await?;
+        self.execute(&Announcement::new()).await
+    }
+
+    /// Low-level server info query.
+    pub async fn get_server_info(&self) -> Result<gotdx_proto::protocols::InfoReply> {
+        self.ensure_connected().await?;
+        self.execute(&Info::new()).await
+    }
+
+    /// Low-level feature452 query.
+    pub async fn get_security_feature452(
+        &self,
+        start: u32,
+        count: u32,
+    ) -> Result<gotdx_proto::protocols::GetSecurityFeature452Reply> {
+        self.ensure_connected().await?;
+        let protocol = GetSecurityFeature452::new(GetSecurityFeature452Request {
+            start,
+            count,
+            one: 1,
+            zero: 0,
+        });
+        self.execute(&protocol).await
+    }
+
+    /// Low-level offset K-line query (delta-encoded prices).
+    #[allow(clippy::too_many_arguments)]
+    pub async fn get_security_bars_offset(
+        &self,
+        category: u16,
+        market: u8,
+        code: &str,
+        start: u16,
+        count: u16,
+        times: u16,
+        adjust: u16,
+    ) -> Result<gotdx_proto::protocols::GetSecurityBarsReply> {
+        self.ensure_connected().await?;
+        let protocol = GetSecurityBarsOffset::new(GetSecurityBarsRequest {
+            market: u16::from(market),
+            code: gotdx_proto::protocols::code6(code),
+            category,
+            times,
+            start,
+            count,
+            adjust,
+            reserved: [0; 8],
+        });
+        self.execute(&protocol).await
+    }
+
+    /// Low-level direction-aware historical transactions.
+    pub async fn get_history_transaction_data_with_trans(
+        &self,
+        date: u32,
+        market: u8,
+        code: &str,
+        start: u16,
+        count: u16,
+    ) -> Result<gotdx_proto::protocols::GetHistoryTransactionDataWithTransReply> {
+        self.ensure_connected().await?;
+        let protocol = GetHistoryTransactionDataWithTrans::new(GetHistoryTransactionDataRequest {
+            date,
+            market: u16::from(market),
+            code: gotdx_proto::protocols::code6(code),
+            start,
+            count,
         });
         self.execute(&protocol).await
     }

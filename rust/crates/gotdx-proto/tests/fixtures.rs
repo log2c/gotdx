@@ -463,6 +463,100 @@ fn protocol_fixtures_match_go() {
                 );
                 check_protocol(&protocol, &params, &request, &frame, &expected);
             }
+            "get_file_meta" => {
+                let mut filename = [0u8; 40];
+                let name = str_param(&params, "filename");
+                let bytes = name.as_bytes();
+                filename[..bytes.len().min(40)].copy_from_slice(&bytes[..bytes.len().min(40)]);
+                let protocol = GetFileMeta::with_seq(GetFileMetaRequest { filename }, 0);
+                check_protocol(&protocol, &params, &request, &frame, &expected);
+            }
+            "download_file" => {
+                let mut filename = [0u8; 300];
+                let name = str_param(&params, "filename");
+                let bytes = name.as_bytes();
+                filename[..bytes.len().min(300)].copy_from_slice(&bytes[..bytes.len().min(300)]);
+                let protocol = DownloadFile::with_seq(
+                    DownloadFileRequest {
+                        start: u32_param(&params, "start"),
+                        size: u32_param(&params, "size"),
+                        filename,
+                    },
+                    0,
+                );
+                check_protocol(&protocol, &params, &request, &frame, &expected);
+            }
+            "get_server_heartbeat" => {
+                check_protocol(
+                    &HeartBeat::with_seq(0),
+                    &params,
+                    &request,
+                    &frame,
+                    &expected,
+                );
+            }
+            "get_exchange_announcement" => {
+                check_protocol(
+                    &ExchangeAnnouncement::with_seq(0),
+                    &params,
+                    &request,
+                    &frame,
+                    &expected,
+                );
+            }
+            "get_announcement" => {
+                check_protocol(
+                    &Announcement::with_seq(0),
+                    &params,
+                    &request,
+                    &frame,
+                    &expected,
+                );
+            }
+            "get_server_info" => {
+                check_protocol(&Info::with_seq(0), &params, &request, &frame, &expected);
+            }
+            "get_security_feature452" => {
+                let protocol = GetSecurityFeature452::with_seq(
+                    GetSecurityFeature452Request {
+                        start: u32_param(&params, "start"),
+                        count: u32_param(&params, "count"),
+                        one: 1,
+                        zero: 0,
+                    },
+                    0,
+                );
+                check_protocol(&protocol, &params, &request, &frame, &expected);
+            }
+            "get_security_bars_offset" => {
+                let protocol = GetSecurityBarsOffset::with_seq(
+                    GetSecurityBarsRequest {
+                        market: u16::from(u8_param(&params, "market")),
+                        code: code6(&str_param(&params, "code")),
+                        category: u16_param(&params, "category"),
+                        times: u16_param(&params, "times"),
+                        start: u16_param(&params, "start"),
+                        count: u16_param(&params, "count"),
+                        adjust: u16_param(&params, "adjust"),
+                        reserved: [0; 8],
+                    },
+                    0,
+                );
+                check_protocol(&protocol, &params, &request, &frame, &expected);
+            }
+            "get_history_transaction_data_with_trans" => {
+                let protocol = GetHistoryTransactionDataWithTrans::with_seq(
+                    GetHistoryTransactionDataRequest {
+                        date: u32_param(&params, "date"),
+                        market: u16::from(u8_param(&params, "market")),
+                        code: code6(&str_param(&params, "code")),
+                        start: u16_param(&params, "start"),
+                        count: u16_param(&params, "count"),
+                    },
+                    0,
+                );
+                check_protocol(&protocol, &params, &request, &frame, &expected);
+            }
             other => panic!("unknown fixture: {other}"),
         }
     }

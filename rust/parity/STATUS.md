@@ -3,7 +3,7 @@
 - Module: `github.com/bensema/gotdx`
 - Inventory Go version: `go1.27.0`
 - Inventory git commit: `c01a48c3d3da60c1242b8a6ef86c72e018ac5483`
-- Protocol fixtures: `25`
+- Protocol fixtures: `34`
 
 ## Families
 
@@ -11,10 +11,11 @@
 | --- | --- | ---: | ---: | ---: | --- |
 | types | ported | 237 | 237 | 100.0% |  |
 | proto-main | partial | 252 | 236 | 93.7% | M1/M2 main-market codecs; file/block/experimental types remain in shared files. |
-| proto-m2 | ported | 54 | 54 | 100.0% | M2 auction/rank/unusual/sampling/encrypted/old-list/history-orders codecs; chart-sampling live fixture unavailable on tested hosts. |
-| proto-deferred | deferred | 395 | 156 | 39.5% | Ex/MAC/file/block/experimental protocols are scheduled for later milestones. |
-| client-m1 | partial | 149 | 81 | 54.4% | M1 pool/guard/execute + main-market low/high-level methods; remaining methods are M2-M5. |
-| client-deferred | deferred | 358 | 10 | 2.8% | Ex/MAC/file/block/ICFQS/cache and experimental clients are scheduled for later milestones. |
+| proto-m2 | ported | 103 | 101 | 98.1% | M2 main-market codecs (auction/rank/unusual/encrypted/old-list/orders/files/server/offset/with-trans); chart-sampling live fixture unavailable on tested hosts. |
+| proto-experimental | partial | 58 | 35 | 60.3% | Raw main protocols and Feature452 are ported; Ex experiment messages remain for M3. |
+| proto-deferred | deferred | 288 | 114 | 39.6% | Ex/MAC/file/block/experimental protocols are scheduled for later milestones. |
+| client-m1 | partial | 149 | 100 | 67.1% | M1 pool/guard/execute + main-market low/high-level methods; remaining methods are M2-M5. |
+| client-deferred | deferred | 358 | 22 | 6.1% | Ex/MAC/file/block/ICFQS/cache and experimental clients are scheduled for later milestones. |
 
 ## Deferred / missing symbols (first 80)
 
@@ -37,6 +38,37 @@
 - `func:proto/util.go.Uint32`
 - `func:proto/util.go.Uint64`
 - `func:proto/util.go.Utf8ToGbk`
+
+### proto-m2
+
+- `type:proto/get_security_bars_offset.go.GetSecurityBarsOffsetReply`
+- `type:proto/get_security_bars_offset.go.GetSecurityBarsOffsetRequest`
+
+### proto-experimental
+
+- `func:proto/experimental.go.NewExExperiment2487`
+- `func:proto/experimental.go.NewExExperiment2488`
+- `func:proto/experimental.go.NewExGetKLine2`
+- `func:proto/experimental.go.NewExGetListExtra`
+- `func:proto/experimental.go.NewExMapping2562`
+- `type:proto/experimental.go.ExExperiment2487`
+- `type:proto/experimental.go.ExExperiment2487Reply`
+- `type:proto/experimental.go.ExExperiment2487Request`
+- `type:proto/experimental.go.ExExperiment2488`
+- `type:proto/experimental.go.ExExperiment2488Item`
+- `type:proto/experimental.go.ExExperiment2488Reply`
+- `type:proto/experimental.go.ExExperiment2488Request`
+- `type:proto/experimental.go.ExExtraListItem`
+- `type:proto/experimental.go.ExGetKLine2`
+- `type:proto/experimental.go.ExGetKLine2Reply`
+- `type:proto/experimental.go.ExGetKLine2Request`
+- `type:proto/experimental.go.ExGetListExtra`
+- `type:proto/experimental.go.ExGetListExtraReply`
+- `type:proto/experimental.go.ExGetListExtraRequest`
+- `type:proto/experimental.go.ExMapping2562`
+- `type:proto/experimental.go.ExMapping2562Item`
+- `type:proto/experimental.go.ExMapping2562Reply`
+- `type:proto/experimental.go.ExMapping2562Request`
 
 ### proto-deferred
 
@@ -79,31 +111,6 @@
 - `type:proto/ex_kline.go.ExGetHistoryTransactionRequest`
 - `type:proto/ex_kline.go.ExGetKLine`
 - `type:proto/ex_kline.go.ExGetKLineReply`
-- `type:proto/ex_kline.go.ExGetKLineRequest`
-- `type:proto/ex_kline.go.ExHistoryTransactionItem`
-- `type:proto/ex_kline.go.ExKLineItem`
-- `func:proto/ex_list.go.NewExGetCategoryList`
-- `func:proto/ex_list.go.NewExGetCount`
-- `func:proto/ex_list.go.NewExGetList`
-- `type:proto/ex_list.go.ExCategoryItem`
-- `type:proto/ex_list.go.ExGetCategoryList`
-- `type:proto/ex_list.go.ExGetCategoryListReply`
-- `type:proto/ex_list.go.ExGetCount`
-- `type:proto/ex_list.go.ExGetCountReply`
-- `type:proto/ex_list.go.ExGetList`
-- `type:proto/ex_list.go.ExGetListReply`
-- `type:proto/ex_list.go.ExGetListRequest`
-- `type:proto/ex_list.go.ExListItem`
-- `func:proto/ex_quotes.go.NewExGetQuote`
-- `func:proto/ex_quotes.go.NewExGetQuotes`
-- `func:proto/ex_quotes.go.NewExGetQuotes2`
-- `func:proto/ex_quotes.go.NewExGetQuotesList`
-- `type:proto/ex_quotes.go.ExGetQuote`
-- `type:proto/ex_quotes.go.ExGetQuoteReply`
-- `type:proto/ex_quotes.go.ExGetQuoteRequest`
-- `type:proto/ex_quotes.go.ExGetQuotes`
-- `type:proto/ex_quotes.go.ExGetQuotes2`
-- `type:proto/ex_quotes.go.ExGetQuotesList`
 - ...
 
 ### client-m1

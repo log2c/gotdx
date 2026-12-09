@@ -615,5 +615,129 @@ func fixtureSpecs() []fixtureSpec {
 				return o.Response(), nil
 			},
 		},
+
+		{
+			Name: "get_file_meta", Params: map[string]any{"filename": "block.dat"},
+			Build: func() proto.RequestBuilder {
+				var filename [40]byte
+				copy(filename[:], "block.dat")
+				return proto.NewGetFileMeta(&proto.GetFileMetaRequest{Filename: filename})
+			},
+			Parse: func(h *proto.RespHeader, p []byte) (any, error) {
+				o := proto.NewGetFileMeta(nil)
+				if err := o.ParseResponse(h, p); err != nil {
+					return nil, err
+				}
+				return o.Response(), nil
+			},
+		},
+		{
+			Name: "download_file", Params: map[string]any{"filename": "block.dat", "start": 0, "size": 100},
+			Build: func() proto.RequestBuilder {
+				var filename [300]byte
+				copy(filename[:], "block.dat")
+				return proto.NewDownloadFile(&proto.DownloadFileRequest{Start: 0, Size: 100, Filename: filename})
+			},
+			Parse: func(h *proto.RespHeader, p []byte) (any, error) {
+				o := proto.NewDownloadFile(nil)
+				if err := o.ParseResponse(h, p); err != nil {
+					return nil, err
+				}
+				return o.Response(), nil
+			},
+		},
+		{
+			Name: "get_server_heartbeat", Params: map[string]any{},
+			Build: func() proto.RequestBuilder { return proto.NewHeartBeat() },
+			Parse: func(h *proto.RespHeader, p []byte) (any, error) {
+				o := proto.NewHeartBeat()
+				if err := o.ParseResponse(h, p); err != nil {
+					return nil, err
+				}
+				return o.Response(), nil
+			},
+		},
+		{
+			Name: "get_exchange_announcement", Params: map[string]any{},
+			Build: func() proto.RequestBuilder { return proto.NewExchangeAnnouncement() },
+			Parse: func(h *proto.RespHeader, p []byte) (any, error) {
+				o := proto.NewExchangeAnnouncement()
+				if err := o.ParseResponse(h, p); err != nil {
+					return nil, err
+				}
+				return o.Response(), nil
+			},
+		},
+		{
+			Name: "get_announcement", Params: map[string]any{},
+			Build: func() proto.RequestBuilder { return proto.NewAnnouncement() },
+			Parse: func(h *proto.RespHeader, p []byte) (any, error) {
+				o := proto.NewAnnouncement()
+				if err := o.ParseResponse(h, p); err != nil {
+					return nil, err
+				}
+				return o.Response(), nil
+			},
+		},
+		{
+			Name: "get_server_info", Params: map[string]any{},
+			Build: func() proto.RequestBuilder { return proto.NewInfo() },
+			Parse: func(h *proto.RespHeader, p []byte) (any, error) {
+				o := proto.NewInfo()
+				if err := o.ParseResponse(h, p); err != nil {
+					return nil, err
+				}
+				return o.Response(), nil
+			},
+		},
+		{
+			Name: "get_security_feature452", Params: map[string]any{"start": 0, "count": 10},
+			Build: func() proto.RequestBuilder {
+				return proto.NewGetSecurityFeature452(&proto.GetSecurityFeature452Request{Start: 0, Count: 10})
+			},
+			Parse: func(h *proto.RespHeader, p []byte) (any, error) {
+				o := proto.NewGetSecurityFeature452(nil)
+				if err := o.ParseResponse(h, p); err != nil {
+					return nil, err
+				}
+				return o.Response(), nil
+			},
+		},
+		{
+			Name: "get_security_bars_offset",
+			Params: map[string]any{
+				"market": 0, "code": "000001", "category": 4, "times": 1, "start": 0, "count": 10, "adjust": 0,
+			},
+			Build: func() proto.RequestBuilder {
+				return proto.NewGetSecurityBarsOffset(&proto.GetSecurityBarsRequest{
+					Market: 0, Code: code("000001"), Category: 4, Times: 1, Start: 0, Count: 10, Adjust: 0,
+				})
+			},
+			Parse: func(h *proto.RespHeader, p []byte) (any, error) {
+				o := proto.NewGetSecurityBars(&proto.GetSecurityBarsRequest{Category: 4})
+				if err := o.ParseResponse(h, p); err != nil {
+					return nil, err
+				}
+				return o.Response(), nil
+			},
+		},
+		{
+			Name:   "get_history_transaction_data_with_trans",
+			Params: map[string]any{"date": 20261208, "market": 0, "code": "000001", "start": 0, "count": 20},
+			Build: func() proto.RequestBuilder {
+				return proto.NewGetHistoryTransactionDataWithTrans(&proto.GetHistoryTransactionDataRequest{
+					Date: 20261208, Market: 0, Code: code("000001"), Start: 0, Count: 20,
+				})
+			},
+			Parse: func(h *proto.RespHeader, p []byte) (any, error) {
+				o := proto.NewGetHistoryTransactionDataWithTrans(&proto.GetHistoryTransactionDataRequest{
+					Date: 20261208, Code: code("000001"),
+				})
+				if err := o.ParseResponse(h, p); err != nil {
+					return nil, err
+				}
+				return o.Response(), nil
+			},
+		},
 	}
 }
