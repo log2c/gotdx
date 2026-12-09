@@ -214,6 +214,11 @@ async fn concurrent_queries_share_the_pool() {
         .timeout(Duration::from_secs(2))
         .pool_size(8)
         .build();
+    // Pre-create one connection per task; the background refill loop is
+    // intentionally lazy and would otherwise make this test timing-dependent.
+    for _ in 0..8 {
+        client.connect_to(&server.addr).await.unwrap();
+    }
     let mut tasks = Vec::new();
     for _ in 0..8 {
         let client = client.clone();
