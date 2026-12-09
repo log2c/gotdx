@@ -257,7 +257,15 @@ fn classify(inventory: &Inventory, families: &[Family]) -> Result<Vec<FamilyStat
             for symbol in symbols {
                 stats[index].total += 1;
                 let key = normalize(&symbol.name);
-                if rust_items.contains(&key) {
+                let constructor_match = symbol.kind == "func"
+                    && symbol.name.starts_with("New")
+                    && rust_items.contains(&normalize(&symbol.name[3..]));
+                let protocol_method = symbol.kind == "method"
+                    && matches!(
+                        symbol.name.as_str(),
+                        "BuildRequest" | "ParseResponse" | "Response"
+                    );
+                if rust_items.contains(&key) || constructor_match || protocol_method {
                     stats[index].matched += 1;
                 } else {
                     stats[index]

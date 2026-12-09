@@ -6,14 +6,16 @@
 use std::time::Duration;
 
 use gotdx_proto::protocols::{
-    GetIndexInfoReply, GetQuotesListReply, GetQuotesReply, GetSecurityBarsReply,
-    GetSecurityQuotesReply, GetTransactionDataReply, GetVolumeProfileReply, HistoryMinuteTimeData,
+    AuctionData, CompanyCategory, EncryptedQuoteItem, GetHistoryOrdersReply, GetIndexInfoReply,
+    GetQuotesListReply, GetQuotesReply, GetSecurityBarsReply, GetSecurityQuotesReply,
+    GetTopBoardReply, GetTransactionDataReply, GetVolumeProfileReply, HistoryMinuteTimeData,
     HistoryTransactionData, MinuteTimeData, QuoteListItem, Security, SecurityBar, SecurityQuote,
-    TransactionData,
+    TransactionData, UnusualData, XDXRItem,
 };
 use tokio::runtime::{Builder as RuntimeBuilder, Handle, Runtime};
 
 use crate::error::{Error, Result};
+use crate::high::CompanyInfoBundle;
 use crate::options::{ClientOptions, Mode};
 use crate::{Client as AsyncClient, ClientBuilder as AsyncBuilder};
 
@@ -230,6 +232,85 @@ impl Client {
         Self::ensure_outside_runtime()?;
         self.runtime
             .block_on(self.inner.stock_volume_profile(market, code))
+    }
+
+    pub fn stock_auction(
+        &self,
+        market: u8,
+        code: &str,
+        start: u32,
+        count: u32,
+    ) -> Result<Vec<AuctionData>> {
+        Self::ensure_outside_runtime()?;
+        self.runtime
+            .block_on(self.inner.stock_auction(market, code, start, count))
+    }
+
+    pub fn stock_full_auction(&self, market: u8, code: &str) -> Result<Vec<AuctionData>> {
+        Self::ensure_outside_runtime()?;
+        self.runtime
+            .block_on(self.inner.stock_full_auction(market, code))
+    }
+
+    pub fn stock_top_board(&self, category: u8, size: u8) -> Result<GetTopBoardReply> {
+        Self::ensure_outside_runtime()?;
+        self.runtime
+            .block_on(self.inner.stock_top_board(category, size))
+    }
+
+    pub fn stock_unusual(&self, market: u8, start: u32, count: u32) -> Result<Vec<UnusualData>> {
+        Self::ensure_outside_runtime()?;
+        self.runtime
+            .block_on(self.inner.stock_unusual(market, start, count))
+    }
+
+    pub fn stock_chart_sampling(&self, market: u8, code: &str) -> Result<Vec<f64>> {
+        Self::ensure_outside_runtime()?;
+        self.runtime
+            .block_on(self.inner.stock_chart_sampling(market, code))
+    }
+
+    pub fn stock_quotes_encrypt(
+        &self,
+        markets: &[u8],
+        codes: &[&str],
+    ) -> Result<Vec<EncryptedQuoteItem>> {
+        Self::ensure_outside_runtime()?;
+        self.runtime
+            .block_on(self.inner.stock_quotes_encrypt(markets, codes))
+    }
+
+    pub fn stock_list_old(&self, market: u8, start: u16) -> Result<Vec<Security>> {
+        Self::ensure_outside_runtime()?;
+        self.runtime
+            .block_on(self.inner.stock_list_old(market, start))
+    }
+
+    pub fn stock_history_orders(
+        &self,
+        date: u32,
+        market: u8,
+        code: &str,
+    ) -> Result<GetHistoryOrdersReply> {
+        Self::ensure_outside_runtime()?;
+        self.runtime
+            .block_on(self.inner.stock_history_orders(date, market, code))
+    }
+
+    pub fn stock_company_categories(&self, market: u8, code: &str) -> Result<Vec<CompanyCategory>> {
+        Self::ensure_outside_runtime()?;
+        self.runtime
+            .block_on(self.inner.stock_company_categories(market, code))
+    }
+
+    pub fn stock_f10(&self, market: u8, code: &str) -> Result<CompanyInfoBundle> {
+        Self::ensure_outside_runtime()?;
+        self.runtime.block_on(self.inner.stock_f10(market, code))
+    }
+
+    pub fn stock_xdxr(&self, market: u8, code: &str) -> Result<Vec<XDXRItem>> {
+        Self::ensure_outside_runtime()?;
+        self.runtime.block_on(self.inner.stock_xdxr(market, code))
     }
 
     pub fn get_security_count(

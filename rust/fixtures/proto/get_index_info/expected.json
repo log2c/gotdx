@@ -1,18 +1,18 @@
 {
-  "Active": 1330,
-  "AfterHour": 4,
-  "Amount": 330507550720,
-  "Close": 3621.89,
+  "Active": 1699,
+  "AfterHour": 2,
+  "Amount": 375063052288,
+  "Close": 3623.19,
   "Code": "000001",
-  "CurVol": 1176674,
-  "Diff": -17.7,
-  "DownCount": 1971,
+  "CurVol": 1251686,
+  "Diff": -16.4,
+  "DownCount": 1943,
   "High": 3634.23,
-  "Low": 3618.6,
+  "Low": 3613.72,
   "Market": 1,
   "Open": 3630.07,
   "OpenAmount": 56502892,
-  "OrderCount": 67,
+  "OrderCount": 85,
   "Orders": [
     {
       "Price": 3633.47,
@@ -345,13 +345,103 @@
       "Vol": 286081
     },
     {
-      "Price": 3621.89,
-      "Unknown": -2446,
-      "Vol": 130151
+      "Price": 3621.61,
+      "Unknown": 1353,
+      "Vol": 232010
+    },
+    {
+      "Price": 3622.13,
+      "Unknown": 8628,
+      "Vol": 234319
+    },
+    {
+      "Price": 3621.33,
+      "Unknown": -745,
+      "Vol": 184940
+    },
+    {
+      "Price": 3618.04,
+      "Unknown": -43267,
+      "Vol": 270833
+    },
+    {
+      "Price": 3619,
+      "Unknown": -3657,
+      "Vol": 256128
+    },
+    {
+      "Price": 3617.58,
+      "Unknown": -5337,
+      "Vol": 211949
+    },
+    {
+      "Price": 3616.5,
+      "Unknown": -26799,
+      "Vol": 275607
+    },
+    {
+      "Price": 3616.58,
+      "Unknown": 7336,
+      "Vol": 226339
+    },
+    {
+      "Price": 3614.99,
+      "Unknown": -27507,
+      "Vol": 282429
+    },
+    {
+      "Price": 3614.59,
+      "Unknown": -14592,
+      "Vol": 240824
+    },
+    {
+      "Price": 3613.78,
+      "Unknown": -7314,
+      "Vol": 245118
+    },
+    {
+      "Price": 3616.15,
+      "Unknown": 33130,
+      "Vol": 254751
+    },
+    {
+      "Price": 3620.29,
+      "Unknown": 40298,
+      "Vol": 313153
+    },
+    {
+      "Price": 3619.62,
+      "Unknown": -12092,
+      "Vol": 280027
+    },
+    {
+      "Price": 3620.29,
+      "Unknown": 3462,
+      "Vol": 234258
+    },
+    {
+      "Price": 3618.93,
+      "Unknown": 2212,
+      "Vol": 228412
+    },
+    {
+      "Price": 3620.13,
+      "Unknown": 33254,
+      "Vol": 211948
+    },
+    {
+      "Price": 3619.69,
+      "Unknown": -7258,
+      "Vol": 193094
+    },
+    {
+      "Price": 3623.16,
+      "Unknown": 37266,
+      "Vol": 209560
     }
   ],
   "PreClose": 3639.59,
-  "ServerTime": "10:00:03.072",
-  "UpCount": 359,
-  "Vol": 208612466
+  "ServerTime": "10:18:18.492",
+  "UpCount": 379,
+  "Vol": 236649960
 }

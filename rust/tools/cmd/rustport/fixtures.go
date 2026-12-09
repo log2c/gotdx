@@ -465,5 +465,155 @@ func fixtureSpecs() []fixtureSpec {
 				return o.Response(), nil
 			},
 		},
+
+		{
+			Name:   "get_quotes_encrypt",
+			Params: map[string]any{"markets": []int{0, 1}, "codes": []string{"000001", "600519"}},
+			Build: func() proto.RequestBuilder {
+				return proto.NewGetQuotesEncrypt(&proto.GetQuotesEncryptRequest{Stocks: []proto.Stock{
+					{Market: 0, Code: "000001"}, {Market: 1, Code: "600519"},
+				}})
+			},
+			Parse: func(h *proto.RespHeader, p []byte) (any, error) {
+				o := proto.NewGetQuotesEncrypt(nil)
+				if err := o.ParseResponse(h, p); err != nil {
+					return nil, err
+				}
+				return o.Response(), nil
+			},
+		},
+		{
+			Name: "get_security_list_old", Params: map[string]any{"market": 0, "start": 0},
+			Build: func() proto.RequestBuilder {
+				return proto.NewGetSecurityListOld(&proto.GetSecurityListOldRequest{Market: 0, Start: 0})
+			},
+			Parse: func(h *proto.RespHeader, p []byte) (any, error) {
+				o := proto.NewGetSecurityListOld(nil)
+				if err := o.ParseResponse(h, p); err != nil {
+					return nil, err
+				}
+				return o.Response(), nil
+			},
+		},
+		{
+			Name:   "get_auction",
+			Params: map[string]any{"market": 0, "code": "000001", "start": 0, "count": 10},
+			Build: func() proto.RequestBuilder {
+				return proto.NewGetAuction(&proto.GetAuctionRequest{
+					Market: 0, Code: code("000001"), Start: 0, Count: 10,
+				})
+			},
+			Parse: func(h *proto.RespHeader, p []byte) (any, error) {
+				o := proto.NewGetAuction(nil)
+				if err := o.ParseResponse(h, p); err != nil {
+					return nil, err
+				}
+				return o.Response(), nil
+			},
+		},
+		{
+			Name: "get_top_board", Params: map[string]any{"category": 6, "size": 20},
+			Build: func() proto.RequestBuilder {
+				return proto.NewGetTopBoard(&proto.GetTopBoardRequest{Category: 6, Size: 20})
+			},
+			Parse: func(h *proto.RespHeader, p []byte) (any, error) {
+				o := proto.NewGetTopBoard(nil)
+				if err := o.ParseResponse(h, p); err != nil {
+					return nil, err
+				}
+				return o.Response(), nil
+			},
+		},
+		{
+			Name: "get_unusual", Params: map[string]any{"market": 0, "start": 0, "count": 10},
+			Build: func() proto.RequestBuilder {
+				return proto.NewGetUnusual(&proto.GetUnusualRequest{Market: 0, Start: 0, Count: 10})
+			},
+			Parse: func(h *proto.RespHeader, p []byte) (any, error) {
+				o := proto.NewGetUnusual(nil)
+				if err := o.ParseResponse(h, p); err != nil {
+					return nil, err
+				}
+				return o.Response(), nil
+			},
+		},
+		{
+			Name: "get_chart_sampling", Params: map[string]any{"market": 0, "code": "000001"},
+			Build: func() proto.RequestBuilder {
+				return proto.NewGetChartSampling(&proto.GetChartSamplingRequest{Market: 0, Code: code("000001")})
+			},
+			Parse: func(h *proto.RespHeader, p []byte) (any, error) {
+				o := proto.NewGetChartSampling(nil)
+				if err := o.ParseResponse(h, p); err != nil {
+					return nil, err
+				}
+				return o.Response(), nil
+			},
+		},
+		{
+			Name: "get_history_orders", Params: map[string]any{"date": 20261208, "market": 0, "code": "000001"},
+			Build: func() proto.RequestBuilder {
+				return proto.NewGetHistoryOrders(&proto.GetHistoryOrdersRequest{
+					Date: 20261208, Market: 0, Code: code("000001"),
+				})
+			},
+			Parse: func(h *proto.RespHeader, p []byte) (any, error) {
+				o := proto.NewGetHistoryOrders(nil)
+				if err := o.ParseResponse(h, p); err != nil {
+					return nil, err
+				}
+				return o.Response(), nil
+			},
+		},
+
+		{
+			Name: "get_company_category", Params: map[string]any{"market": 0, "code": "000001"},
+			Build: func() proto.RequestBuilder {
+				return proto.NewGetCompanyCategory(&proto.GetCompanyCategoryRequest{
+					Market: 0, Code: code("000001"),
+				})
+			},
+			Parse: func(h *proto.RespHeader, p []byte) (any, error) {
+				o := proto.NewGetCompanyCategory(nil)
+				if err := o.ParseResponse(h, p); err != nil {
+					return nil, err
+				}
+				return o.Response(), nil
+			},
+		},
+		{
+			Name: "get_xdxr_info", Params: map[string]any{"market": 0, "code": "000001"},
+			Build: func() proto.RequestBuilder {
+				return proto.NewGetXDXRInfo(&proto.GetXDXRInfoRequest{Market: 0, Code: code("000001")})
+			},
+			Parse: func(h *proto.RespHeader, p []byte) (any, error) {
+				o := proto.NewGetXDXRInfo(nil)
+				if err := o.ParseResponse(h, p); err != nil {
+					return nil, err
+				}
+				return o.Response(), nil
+			},
+		},
+
+		{
+			Name: "get_company_content",
+			Params: map[string]any{
+				"market": 0, "code": "000001", "filename": "000001.txt", "start": 0, "length": 256,
+			},
+			Build: func() proto.RequestBuilder {
+				var filename [80]byte
+				copy(filename[:], "000001.txt")
+				return proto.NewGetCompanyContent(&proto.GetCompanyContentRequest{
+					Market: 0, Code: code("000001"), Filename: filename, Start: 0, Length: 256,
+				})
+			},
+			Parse: func(h *proto.RespHeader, p []byte) (any, error) {
+				o := proto.NewGetCompanyContent(nil)
+				if err := o.ParseResponse(h, p); err != nil {
+					return nil, err
+				}
+				return o.Response(), nil
+			},
+		},
 	}
 }

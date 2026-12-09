@@ -1,4 +1,4 @@
-# gotdx-rs（Rust 客户端，M1 垂直切片）
+# gotdx-rs（Rust 客户端，M1/M2 主行情）
 
 这是 [`github.com/bensema/gotdx`](https://github.com/bensema/gotdx) 的 Rust 重写。目标是提供与 Go 版**协议字节级兼容**的 async 客户端，并建立一套可长期运行的“上游变更 → 漂移检测 → 移植”机制。
 
@@ -6,11 +6,12 @@
 
 - 主行情连接池、Hello1 握手、超时/重试、熔断、空数据换节点、后台补连/心跳；
 - 主行情核心协议：证券数量、证券列表、五档报价、排序行情、批量行情、K 线、指数 K 线、分时、历史分时、逐笔、历史逐笔、指数概况、指数动量、成交分布、财务/流通股本；
+- M2 主行情补全：集合竞价、排行榜、异动监控、加密行情、旧版列表、历史委托、F10 目录/正文/除权除息与财务、图表抽样协议（请求/解析已实现，真实夹具受主机可用性限制）、轮询订阅 Subscriber；
 - 高阶 `stock_*` 方法（小数位修正、流通股本换手率回填）；
 - async API 与可选 blocking API；
-- 16 个协议夹具（请求字节 + 真实响应帧 + Go 解析结果），由 Rust 测试逐字段对比。
+- 25 个协议夹具（请求字节 + 真实响应帧 + Go 解析结果），由 Rust 测试逐字段对比。
 
-尚未覆盖：扩展市场（Ex）、MAC、F10/文件/板块、ICFQS、Redis 缓存、订阅工厂、Web Viewer。它们已在 `parity/families.toml` 中标记为 deferred。
+尚未覆盖：文件/板块下载、实验协议、扩展市场（Ex）、MAC、ICFQS、Redis 缓存、Web Viewer。它们已在 `parity/families.toml` 中标记为 deferred。
 
 ## 快速开始
 
@@ -61,6 +62,8 @@ cargo run -p gotdx --example stock_quotes
 cargo run -p gotdx --example stock_kline
 cargo run -p gotdx --example host_probe
 cargo run -p gotdx --example blocking
+cargo run -p gotdx --example m2_tools
+cargo run -p gotdx --example stock_f10
 ```
 
 ## 工作区结构
@@ -101,8 +104,9 @@ cargo run -p xtask -- check
 ## 限制
 
 - M1 的 rebalance 只更新可达候选集，尚未实现“显著更快节点切换”的完整策略；
-- `StockKLine930` 的 09:30 首线重建、`Subscriber`、`StockF10` 等尚未移植；
-- Ex/MAC/cache/ICFQS 尚未实现，对应家族在 `STATUS.md` 中标为 deferred；
+- `StockKLine930` 的 09:30 首线重建、文件/板块下载、实验协议等尚未移植；
+- 图表抽样（`get_chart_sampling`）的真实响应夹具未捕获成功，目前由请求/解析单元测试覆盖；
+- Ex/MAC/cache/ICFQS/F10 尚未实现，对应家族在 `STATUS.md` 中标为 deferred；
 - blocking 客户端不能在已有 Tokio runtime 内调用，会返回明确错误。
 
 ## License

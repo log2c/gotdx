@@ -1,52 +1,52 @@
 {
-  "Active": 1326,
-  "Amount": 936259264,
+  "Active": 1683,
+  "Amount": 1055561600,
   "AskLevels": [
     {
-      "Price": 12.1,
-      "Vol": 1191
-    },
-    {
-      "Price": 12.11,
-      "Vol": 1749
-    },
-    {
       "Price": 12.12,
-      "Vol": 4848
+      "Vol": 885
+    },
+    {
+      "Price": 12.13,
+      "Vol": 1215
+    },
+    {
+      "Price": 12.14,
+      "Vol": 3763
     }
   ],
   "BidLevels": [
     {
+      "Price": 12.11,
+      "Vol": 648
+    },
+    {
+      "Price": 12.1,
+      "Vol": 1342
+    },
+    {
       "Price": 12.09,
-      "Vol": 941
-    },
-    {
-      "Price": 12.08,
-      "Vol": 2432
-    },
-    {
-      "Price": 12.07,
-      "Vol": 1831
+      "Vol": 1248
     }
   ],
-  "Close": 12.09,
+  "Close": 12.12,
   "Code": "000001",
   "Count": 27,
-  "CurVol": 12,
+  "CurVol": 191,
   "High": 12.2,
-  "InVol": 439831,
+  "InVol": 468809,
   "Low": 11.93,
   "Market": 0,
-  "NegPrice": -12.09,
+  "NegPrice": -12.12,
   "Open": 12.16,
   "OpenAmount": 49807,
-  "OutVol": 338350,
+  "OutVol": 407802,
   "PreClose": 12.19,
-  "SAmount": -1,
-  "ServerTime": "10:36:10.752",
+  "SAmount": 1,
+  "ServerTime": "10:54:26.934",
   "Turnover": 0,
-  "Unknown": 5325,
-  "Vol": 778180,
+  "Unknown": 2636,
+  "Vol": 876611,
   "VolProfiles": [
     {
       "Buy": 971,
@@ -73,46 +73,46 @@
       "Vol": 6303
     },
     {
-      "Buy": 0,
+      "Buy": 18625,
       "Price": 12.15,
       "Sell": 6585,
-      "Vol": 6585
+      "Vol": 25210
     },
     {
-      "Buy": 0,
+      "Buy": 6455,
       "Price": 12.14,
-      "Sell": 1204,
-      "Vol": 1204
+      "Sell": 7998,
+      "Vol": 14453
     },
     {
-      "Buy": 1639,
+      "Buy": 11270,
       "Price": 12.13,
-      "Sell": 4483,
-      "Vol": 6122
+      "Sell": 8310,
+      "Vol": 19760
     },
     {
-      "Buy": 24202,
+      "Buy": 27466,
       "Price": 12.12,
-      "Sell": 2572,
-      "Vol": 26774
+      "Sell": 7504,
+      "Vol": 34970
     },
     {
-      "Buy": 1953,
+      "Buy": 14721,
       "Price": 12.11,
-      "Sell": 13151,
-      "Vol": 15489
+      "Sell": 13412,
+      "Vol": 28518
     },
     {
-      "Buy": 8254,
+      "Buy": 23311,
       "Price": 12.1,
-      "Sell": 2068,
-      "Vol": 10322
+      "Sell": 7525,
+      "Vol": 30836
     },
     {
-      "Buy": 33429,
+      "Buy": 36991,
       "Price": 12.09,
-      "Sell": 29633,
-      "Vol": 63062
+      "Sell": 37250,
+      "Vol": 74241
     },
     {
       "Buy": 24841,

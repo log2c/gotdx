@@ -137,6 +137,10 @@ impl Client {
         &self.inner
     }
 
+    pub(crate) fn inner_is_closed(&self) -> bool {
+        self.inner.closed.load(Ordering::Acquire)
+    }
+
     /// Allows a caller to pre-create one connection with an explicit address.
     pub async fn connect_to(&self, address: &str) -> Result<()> {
         let conn = self

@@ -223,6 +223,47 @@ async fn concurrent_queries_share_the_pool() {
 }
 
 #[tokio::test]
+async fn subscriber_delivers_changes_and_cancels() {
+    let counter = Arc::new(AtomicUsize::new(0));
+    let counter_for_behavior = counter.clone();
+    let behavior: Behavior = Arc::new(move |method, _| match method {
+        KMSG_CMD1 => Some((hello1_payload(), false)),
+        KMSG_SECURITYCOUNT => {
+            let count = counter_for_behavior.fetch_add(1, Ordering::SeqCst) as u16 + 1;
+            Some((count_payload(count), false))
+        }
+        _ => None,
+    });
+    let server = start_mock(behavior).await;
+    let client = client_for(&server.addr);
+    let subscriber = client.subscriber();
+    let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
+    let fetch_client = client.clone();
+    let _subscription = subscriber.subscribe::<u16, _, _, _>(
+        Duration::from_millis(20),
+        move || {
+            let client = fetch_client.clone();
+            async move { client.get_security_count(0).await.map(|reply| reply.count) }
+        },
+        move |value| {
+            let _ = tx.send(*value);
+            true
+        },
+    );
+    let first = tokio::time::timeout(Duration::from_secs(2), rx.recv())
+        .await
+        .unwrap()
+        .unwrap();
+    let second = tokio::time::timeout(Duration::from_secs(2), rx.recv())
+        .await
+        .unwrap()
+        .unwrap();
+    assert!(second > first);
+    subscriber.close();
+    client.disconnect().await.unwrap();
+}
+
+#[tokio::test]
 async fn disconnect_is_idempotent() {
     let server = start_mock(base_behavior(false)).await;
     let client = client_for(&server.addr);

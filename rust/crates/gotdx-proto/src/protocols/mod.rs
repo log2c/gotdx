@@ -1,8 +1,10 @@
 pub mod common;
+pub mod company;
 pub mod finance;
 pub mod hello1;
 pub mod index;
 pub mod kline;
+pub mod m2;
 pub mod quotes;
 pub mod security_list;
 pub mod security_quotes;
@@ -10,6 +12,11 @@ pub mod tick;
 pub mod transaction;
 
 pub use common::{code6, Level, Protocol, Stock};
+pub use company::{
+    CompanyCategory, GetCompanyCategory, GetCompanyCategoryReply, GetCompanyCategoryRequest,
+    GetCompanyContent, GetCompanyContentReply, GetCompanyContentRequest, GetXDXRInfo,
+    GetXDXRInfoReply, GetXDXRInfoRequest, XDXRItem,
+};
 pub use finance::{GetFinanceInfo, GetFinanceInfoReply, GetFinanceInfoRequest};
 pub use hello1::{Hello1, Hello1Reply, Hello1Request};
 pub use index::{
@@ -20,6 +27,14 @@ pub use index::{
 pub use kline::{
     GetIndexBars, GetIndexBarsReply, GetIndexBarsRequest, GetSecurityBars, GetSecurityBarsReply,
     GetSecurityBarsRequest, IndexBar, SecurityBar,
+};
+pub use m2::{
+    AuctionData, EncryptedQuoteItem, GetAuction, GetAuctionReply, GetAuctionRequest,
+    GetChartSampling, GetChartSamplingReply, GetChartSamplingRequest, GetHistoryOrders,
+    GetHistoryOrdersReply, GetHistoryOrdersRequest, GetQuotesEncrypt, GetQuotesEncryptReply,
+    GetQuotesEncryptRequest, GetSecurityListOld, GetSecurityListOldReply,
+    GetSecurityListOldRequest, GetTopBoard, GetTopBoardReply, GetTopBoardRequest, GetUnusual,
+    GetUnusualReply, GetUnusualRequest, HistoryOrderData, TopBoardItem, UnusualData,
 };
 pub use quotes::{
     GetQuotes, GetQuotesList, GetQuotesListReply, GetQuotesListRequest, GetQuotesReply,

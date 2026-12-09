@@ -17,7 +17,7 @@ status = "partial"
 rust_module = "gotdx-proto"
 min_coverage = 0.55
 requires_fixtures = true
-reason = "M1 main-market codecs only; shared files also contain M2+ types (F10/blocks/files)."
+reason = "M1/M2 main-market codecs; file/block/experimental types remain in shared files."
 globs = [
   "proto/proto.go",
   "proto/util.go",
@@ -38,11 +38,28 @@ globs = [
   "proto/get_company_info.go",
 ]
 
+
+[[family]]
+name = "proto-m2"
+status = "ported"
+rust_module = "gotdx-proto"
+min_coverage = 0.95
+reason = "M2 auction/rank/unusual/sampling/encrypted/old-list/history-orders codecs; chart-sampling live fixture unavailable on tested hosts."
+globs = [
+  "proto/get_auction.go",
+  "proto/get_top_board.go",
+  "proto/get_unusual.go",
+  "proto/get_chart_sampling.go",
+  "proto/get_quotes_encrypt.go",
+  "proto/get_security_list_old.go",
+  "proto/get_history_orders.go",
+]
+
 [[family]]
 name = "proto-deferred"
 globs = ["proto/*.go"]
 status = "deferred"
-reason = "Ex/MAC/F10/file/experimental protocols are scheduled for M2-M5."
+reason = "Ex/MAC/file/block/experimental protocols are scheduled for later milestones."
 
 [[family]]
 name = "client-m1"
@@ -65,4 +82,4 @@ globs = [
 name = "client-deferred"
 globs = ["*.go"]
 status = "deferred"
-reason = "Ex/MAC/F10/file/subscriber/ICFQS/cache and experimental clients are scheduled for later milestones."
+reason = "Ex/MAC/file/block/ICFQS/cache and experimental clients are scheduled for later milestones."

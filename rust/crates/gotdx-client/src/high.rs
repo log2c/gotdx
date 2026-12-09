@@ -3,16 +3,32 @@
 use std::collections::{HashMap, HashSet};
 
 use gotdx_proto::protocols::{
+    AuctionData, CompanyCategory, EncryptedQuoteItem, GetFinanceInfoReply, GetHistoryOrdersReply,
     GetIndexBarsReply, GetIndexInfoReply, GetQuotesListReply, GetQuotesReply, GetSecurityBarsReply,
-    GetSecurityQuotesReply, GetTransactionDataReply, GetVolumeProfileReply, HistoryMinuteTimeData,
-    HistoryTransactionData, MinuteTimeData, QuoteListItem, Security, SecurityBar, SecurityQuote,
-    TransactionData,
+    GetSecurityQuotesReply, GetTopBoardReply, GetTransactionDataReply, GetVolumeProfileReply,
+    HistoryMinuteTimeData, HistoryOrderData, HistoryTransactionData, MinuteTimeData, QuoteListItem,
+    Security, SecurityBar, SecurityQuote, TransactionData, UnusualData, XDXRItem,
 };
 
 use crate::client::Client;
 use crate::error::Result;
 
 type Key = (u8, String);
+
+/// One F10 section.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct CompanyInfoSection {
+    pub name: String,
+    pub content: String,
+}
+
+/// Aggregated F10 response.
+#[derive(Debug, Clone, Default)]
+pub struct CompanyInfoBundle {
+    pub sections: Vec<CompanyInfoSection>,
+    pub xdxr: Vec<XDXRItem>,
+    pub finance: Option<GetFinanceInfoReply>,
+}
 
 impl Client {
     /// Returns the market security count.
@@ -414,6 +430,137 @@ impl Client {
             }
         }
         Ok(reply)
+    }
+
+    /// Returns F10 categories for one security.
+    pub async fn stock_company_categories(
+        &self,
+        market: u8,
+        code: &str,
+    ) -> Result<Vec<CompanyCategory>> {
+        Ok(self.get_company_categories(market, code).await?.categories)
+    }
+
+    /// Aggregated F10 bundle: sections (hard error on any failure), plus
+    /// best-effort XDXR and finance data.
+    pub async fn stock_f10(&self, market: u8, code: &str) -> Result<CompanyInfoBundle> {
+        let categories = self.get_company_categories(market, code).await?;
+        let mut sections = Vec::with_capacity(categories.categories.len());
+        for category in &categories.categories {
+            let content = self
+                .get_company_content(
+                    market,
+                    code,
+                    &category.filename,
+                    category.start,
+                    category.length,
+                )
+                .await?;
+            sections.push(CompanyInfoSection {
+                name: category.name.clone(),
+                content: content.content,
+            });
+        }
+        let xdxr = self
+            .get_xdxr_info(market, code)
+            .await
+            .map(|reply| reply.list)
+            .unwrap_or_default();
+        let finance = self.get_finance_info(market, code).await.ok();
+        Ok(CompanyInfoBundle {
+            sections,
+            xdxr,
+            finance,
+        })
+    }
+
+    /// Returns dividend / share-change history.
+    pub async fn stock_xdxr(&self, market: u8, code: &str) -> Result<Vec<XDXRItem>> {
+        Ok(self.get_xdxr_info(market, code).await?.list)
+    }
+
+    /// Auction records for one page.
+    pub async fn stock_auction(
+        &self,
+        market: u8,
+        code: &str,
+        start: u32,
+        count: u32,
+    ) -> Result<Vec<AuctionData>> {
+        Ok(self.get_auction(market, code, start, count).await?.list)
+    }
+
+    /// All auction records, newest page prepended.
+    pub async fn stock_full_auction(&self, market: u8, code: &str) -> Result<Vec<AuctionData>> {
+        let page = 50u32;
+        let mut out = Vec::new();
+        let mut start = 0u32;
+        loop {
+            let reply = self.get_auction(market, code, start, page).await?;
+            let count = reply.count;
+            let mut merged = reply.list;
+            merged.extend(out);
+            out = merged;
+            if u32::from(count) < page {
+                break;
+            }
+            start = start.saturating_add(page);
+        }
+        Ok(out)
+    }
+
+    /// Top-board rankings.
+    pub async fn stock_top_board(&self, category: u8, size: u8) -> Result<GetTopBoardReply> {
+        self.get_top_board(category, size).await
+    }
+
+    /// Unusual-event monitoring list.
+    pub async fn stock_unusual(
+        &self,
+        market: u8,
+        start: u32,
+        count: u32,
+    ) -> Result<Vec<UnusualData>> {
+        Ok(self.get_unusual(market, start, count).await?.list)
+    }
+
+    /// Chart-sampling price curve.
+    pub async fn stock_chart_sampling(&self, market: u8, code: &str) -> Result<Vec<f64>> {
+        Ok(self.get_chart_sampling(market, code).await?.prices)
+    }
+
+    /// Encrypted quote snapshots.
+    pub async fn stock_quotes_encrypt(
+        &self,
+        markets: &[u8],
+        codes: &[&str],
+    ) -> Result<Vec<EncryptedQuoteItem>> {
+        Ok(self.get_quotes_encrypt(markets, codes).await?.list)
+    }
+
+    /// Old-format security list.
+    pub async fn stock_list_old(&self, market: u8, start: u16) -> Result<Vec<Security>> {
+        Ok(self.get_security_list_old(market, start).await?.list)
+    }
+
+    /// Historical order-book levels.
+    pub async fn stock_history_orders(
+        &self,
+        date: u32,
+        market: u8,
+        code: &str,
+    ) -> Result<GetHistoryOrdersReply> {
+        self.get_history_orders(date, market, code).await
+    }
+
+    /// Historical order-book levels as a list.
+    pub async fn stock_history_orders_list(
+        &self,
+        date: u32,
+        market: u8,
+        code: &str,
+    ) -> Result<Vec<HistoryOrderData>> {
+        Ok(self.get_history_orders(date, market, code).await?.list)
     }
 
     /// Returns K-line data with turnover (no 09:30 reconstruction yet).

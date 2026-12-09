@@ -343,6 +343,126 @@ fn protocol_fixtures_match_go() {
                 );
                 check_protocol(&protocol, &params, &request, &frame, &expected);
             }
+            "get_quotes_encrypt" => {
+                let markets = markets_param(&params);
+                let codes = codes_param(&params);
+                let stocks = markets
+                    .iter()
+                    .copied()
+                    .zip(codes)
+                    .map(|(market, code)| Stock { market, code })
+                    .collect();
+                let protocol = GetQuotesEncrypt::with_seq(GetQuotesEncryptRequest { stocks }, 0);
+                check_protocol(&protocol, &params, &request, &frame, &expected);
+            }
+            "get_security_list_old" => {
+                let protocol = GetSecurityListOld::with_seq(
+                    GetSecurityListOldRequest {
+                        market: u16::from(u8_param(&params, "market")),
+                        start: u16_param(&params, "start"),
+                    },
+                    0,
+                );
+                check_protocol(&protocol, &params, &request, &frame, &expected);
+            }
+            "get_auction" => {
+                let protocol = GetAuction::with_seq(
+                    GetAuctionRequest {
+                        market: u16::from(u8_param(&params, "market")),
+                        code: code6(&str_param(&params, "code")),
+                        start: u32_param(&params, "start"),
+                        count: u32_param(&params, "count"),
+                        ..Default::default()
+                    },
+                    0,
+                );
+                check_protocol(&protocol, &params, &request, &frame, &expected);
+            }
+            "get_top_board" => {
+                let protocol = GetTopBoard::with_seq(
+                    GetTopBoardRequest {
+                        category: u8_param(&params, "category"),
+                        size: u8_param(&params, "size"),
+                        ..Default::default()
+                    },
+                    0,
+                );
+                check_protocol(&protocol, &params, &request, &frame, &expected);
+            }
+            "get_unusual" => {
+                let protocol = GetUnusual::with_seq(
+                    GetUnusualRequest {
+                        market: u16::from(u8_param(&params, "market")),
+                        start: u32_param(&params, "start"),
+                        count: u32_param(&params, "count"),
+                    },
+                    0,
+                );
+                check_protocol(&protocol, &params, &request, &frame, &expected);
+            }
+            "get_chart_sampling" => {
+                let protocol = GetChartSampling::with_seq(
+                    GetChartSamplingRequest {
+                        market: u16::from(u8_param(&params, "market")),
+                        code: code6(&str_param(&params, "code")),
+                        reserved: [0; 28],
+                    },
+                    0,
+                );
+                check_protocol(&protocol, &params, &request, &frame, &expected);
+            }
+            "get_history_orders" => {
+                let protocol = GetHistoryOrders::with_seq(
+                    GetHistoryOrdersRequest {
+                        date: u32_param(&params, "date"),
+                        market: u8_param(&params, "market"),
+                        code: code6(&str_param(&params, "code")),
+                    },
+                    0,
+                );
+                check_protocol(&protocol, &params, &request, &frame, &expected);
+            }
+            "get_company_category" => {
+                let protocol = GetCompanyCategory::with_seq(
+                    GetCompanyCategoryRequest {
+                        market: u16::from(u8_param(&params, "market")),
+                        code: code6(&str_param(&params, "code")),
+                        zero: 0,
+                    },
+                    0,
+                );
+                check_protocol(&protocol, &params, &request, &frame, &expected);
+            }
+            "get_company_content" => {
+                let mut filename = [0u8; 80];
+                let name = str_param(&params, "filename");
+                let bytes = name.as_bytes();
+                filename[..bytes.len().min(80)].copy_from_slice(&bytes[..bytes.len().min(80)]);
+                let protocol = GetCompanyContent::with_seq(
+                    GetCompanyContentRequest {
+                        market: u16::from(u8_param(&params, "market")),
+                        code: code6(&str_param(&params, "code")),
+                        zero: 0,
+                        filename,
+                        start: u32_param(&params, "start"),
+                        length: u32_param(&params, "length"),
+                        zero2: 0,
+                    },
+                    0,
+                );
+                check_protocol(&protocol, &params, &request, &frame, &expected);
+            }
+            "get_xdxr_info" => {
+                let protocol = GetXDXRInfo::with_seq(
+                    GetXDXRInfoRequest {
+                        one: 1,
+                        market: u8_param(&params, "market"),
+                        code: code6(&str_param(&params, "code")),
+                    },
+                    0,
+                );
+                check_protocol(&protocol, &params, &request, &frame, &expected);
+            }
             other => panic!("unknown fixture: {other}"),
         }
     }

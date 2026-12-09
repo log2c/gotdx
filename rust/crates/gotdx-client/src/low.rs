@@ -1,10 +1,15 @@
 //! Low-level `Get*` protocol methods on [`crate::Client`].
 
 use gotdx_proto::protocols::{
-    GetFinanceInfo, GetFinanceInfoRequest, GetQuotes, GetQuotesList, GetQuotesListRequest,
-    GetQuotesRequest, GetSecurityBars, GetSecurityBarsRequest, GetSecurityCount,
-    GetSecurityCountRequest, GetSecurityList, GetSecurityListRequest, GetSecurityQuotes,
-    GetSecurityQuotesRequest, GetTransactionData, GetTransactionDataRequest,
+    GetAuction, GetAuctionRequest, GetChartSampling, GetChartSamplingRequest, GetCompanyCategory,
+    GetCompanyCategoryRequest, GetCompanyContent, GetCompanyContentRequest, GetFinanceInfo,
+    GetFinanceInfoRequest, GetHistoryOrders, GetHistoryOrdersRequest, GetQuotes, GetQuotesEncrypt,
+    GetQuotesEncryptRequest, GetQuotesList, GetQuotesListRequest, GetQuotesRequest,
+    GetSecurityBars, GetSecurityBarsRequest, GetSecurityCount, GetSecurityCountRequest,
+    GetSecurityList, GetSecurityListOld, GetSecurityListOldRequest, GetSecurityListRequest,
+    GetSecurityQuotes, GetSecurityQuotesRequest, GetTopBoard, GetTopBoardRequest,
+    GetTransactionData, GetTransactionDataRequest, GetUnusual, GetUnusualRequest, GetXDXRInfo,
+    GetXDXRInfoRequest,
 };
 use gotdx_proto::protocols::{
     GetHistoryMinuteTimeData, GetHistoryMinuteTimeDataRequest, GetHistoryTransactionData,
@@ -281,6 +286,168 @@ impl Client {
         self.ensure_connected().await?;
         let protocol = GetVolumeProfile::new(GetVolumeProfileRequest {
             market: u16::from(market),
+            code: gotdx_proto::protocols::code6(code),
+        });
+        self.execute(&protocol).await
+    }
+
+    /// Low-level auction query.
+    pub async fn get_auction(
+        &self,
+        market: u8,
+        code: &str,
+        start: u32,
+        count: u32,
+    ) -> Result<gotdx_proto::protocols::GetAuctionReply> {
+        self.ensure_connected().await?;
+        let protocol = GetAuction::new(GetAuctionRequest {
+            market: u16::from(market),
+            code: gotdx_proto::protocols::code6(code),
+            start,
+            count,
+            ..Default::default()
+        });
+        self.execute(&protocol).await
+    }
+
+    /// Low-level top-board query.
+    pub async fn get_top_board(
+        &self,
+        category: u8,
+        size: u8,
+    ) -> Result<gotdx_proto::protocols::GetTopBoardReply> {
+        self.ensure_connected().await?;
+        let protocol = GetTopBoard::new(GetTopBoardRequest {
+            category,
+            size,
+            ..Default::default()
+        });
+        self.execute(&protocol).await
+    }
+
+    /// Low-level unusual-event query.
+    pub async fn get_unusual(
+        &self,
+        market: u8,
+        start: u32,
+        count: u32,
+    ) -> Result<gotdx_proto::protocols::GetUnusualReply> {
+        self.ensure_connected().await?;
+        let protocol = GetUnusual::new(GetUnusualRequest {
+            market: u16::from(market),
+            start,
+            count,
+        });
+        self.execute(&protocol).await
+    }
+
+    /// Low-level chart-sampling query.
+    pub async fn get_chart_sampling(
+        &self,
+        market: u8,
+        code: &str,
+    ) -> Result<gotdx_proto::protocols::GetChartSamplingReply> {
+        self.ensure_connected().await?;
+        let protocol = GetChartSampling::new(GetChartSamplingRequest {
+            market: u16::from(market),
+            code: gotdx_proto::protocols::code6(code),
+            reserved: [0; 28],
+        });
+        self.execute(&protocol).await
+    }
+
+    /// Low-level encrypted-quote query.
+    pub async fn get_quotes_encrypt(
+        &self,
+        markets: &[u8],
+        codes: &[&str],
+    ) -> Result<gotdx_proto::protocols::GetQuotesEncryptReply> {
+        self.ensure_connected().await?;
+        let stocks = build_stocks(markets, codes)?;
+        let protocol = GetQuotesEncrypt::new(GetQuotesEncryptRequest { stocks });
+        self.execute(&protocol).await
+    }
+
+    /// Low-level old-format security-list query.
+    pub async fn get_security_list_old(
+        &self,
+        market: u8,
+        start: u16,
+    ) -> Result<gotdx_proto::protocols::GetSecurityListOldReply> {
+        self.ensure_connected().await?;
+        let protocol = GetSecurityListOld::new(GetSecurityListOldRequest {
+            market: u16::from(market),
+            start,
+        });
+        self.execute(&protocol).await
+    }
+
+    /// Low-level historical order-book query.
+    pub async fn get_history_orders(
+        &self,
+        date: u32,
+        market: u8,
+        code: &str,
+    ) -> Result<gotdx_proto::protocols::GetHistoryOrdersReply> {
+        self.ensure_connected().await?;
+        let protocol = GetHistoryOrders::new(GetHistoryOrdersRequest {
+            date,
+            market,
+            code: gotdx_proto::protocols::code6(code),
+        });
+        self.execute(&protocol).await
+    }
+
+    /// Low-level F10 category query.
+    pub async fn get_company_categories(
+        &self,
+        market: u8,
+        code: &str,
+    ) -> Result<gotdx_proto::protocols::GetCompanyCategoryReply> {
+        self.ensure_connected().await?;
+        let protocol = GetCompanyCategory::new(GetCompanyCategoryRequest {
+            market: u16::from(market),
+            code: gotdx_proto::protocols::code6(code),
+            zero: 0,
+        });
+        self.execute(&protocol).await
+    }
+
+    /// Low-level F10 content query.
+    pub async fn get_company_content(
+        &self,
+        market: u8,
+        code: &str,
+        filename: &str,
+        start: u32,
+        length: u32,
+    ) -> Result<gotdx_proto::protocols::GetCompanyContentReply> {
+        self.ensure_connected().await?;
+        let mut file = [0u8; 80];
+        let bytes = filename.as_bytes();
+        file[..bytes.len().min(80)].copy_from_slice(&bytes[..bytes.len().min(80)]);
+        let protocol = GetCompanyContent::new(GetCompanyContentRequest {
+            market: u16::from(market),
+            code: gotdx_proto::protocols::code6(code),
+            zero: 0,
+            filename: file,
+            start,
+            length,
+            zero2: 0,
+        });
+        self.execute(&protocol).await
+    }
+
+    /// Low-level dividend / share-change history query.
+    pub async fn get_xdxr_info(
+        &self,
+        market: u8,
+        code: &str,
+    ) -> Result<gotdx_proto::protocols::GetXDXRInfoReply> {
+        self.ensure_connected().await?;
+        let protocol = GetXDXRInfo::new(GetXDXRInfoRequest {
+            one: 1,
+            market,
             code: gotdx_proto::protocols::code6(code),
         });
         self.execute(&protocol).await

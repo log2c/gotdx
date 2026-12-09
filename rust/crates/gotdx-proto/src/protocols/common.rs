@@ -49,3 +49,29 @@ pub trait Protocol {
 pub(crate) fn frame(header: &ReqHeader, pkg_len: u16, payload: &[u8]) -> Vec<u8> {
     encode_frame(header, pkg_len, payload)
 }
+
+/// Builds the "generic" request layout used by chart sampling and encrypted
+/// quotes: head/customize/packet/lengths/method followed by the payload, with
+/// the declared length covering the method word as well.
+pub(crate) fn generic_frame(
+    head: u8,
+    customize: u32,
+    packet_type: u8,
+    method: u16,
+    payload: &[u8],
+) -> Result<Vec<u8>> {
+    let body_len = u16::try_from(2 + payload.len())
+        .map_err(|_| crate::Error::Encode("generic payload too large".to_string()))?;
+    let header = ReqHeader {
+        zip: head,
+        seq_id: customize,
+        packet_type,
+        pkg_len1: body_len,
+        pkg_len2: body_len,
+        method,
+    };
+    let mut out = Vec::with_capacity(12 + payload.len());
+    out.extend_from_slice(&header.to_bytes());
+    out.extend_from_slice(payload);
+    Ok(out)
+}

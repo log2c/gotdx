@@ -3,414 +3,414 @@
   "Count": 10,
   "List": [
     {
-      "Active1": 1324,
-      "Active2": 1324,
-      "Amount": 936208448,
+      "Active1": 1682,
+      "Active2": 1682,
+      "Amount": 1055330112,
       "AskLevels": [
         {
-          "Price": 12.1,
-          "Vol": 920
+          "Price": 12.12,
+          "Vol": 1048
         }
       ],
       "BidLevels": [
         {
-          "Price": 12.09,
-          "Vol": 852
+          "Price": 12.11,
+          "Vol": 816
         }
       ],
-      "Close": 12.09,
+      "Close": 12.11,
       "Code": "000001",
-      "CurVol": 112,
-      "Depth": -11.584707260131836,
+      "CurVol": 60,
+      "Depth": -47.614410400390625,
       "High": 12.2,
-      "InVol": 439819,
+      "InVol": 468809,
       "Low": 11.93,
       "Market": 0,
-      "Min2Amount": 5625920,
-      "NegPrice": -12.09,
+      "Min2Amount": 7354048,
+      "NegPrice": -12.11,
       "Open": 12.16,
       "OpenAmount": 49807,
       "OpeningRush": 0.08,
-      "OutVol": 338320,
+      "OutVol": 407611,
       "PreClose": 12.19,
-      "Price": 12.09,
-      "RiseSpeed": 0,
+      "Price": 12.11,
+      "RiseSpeed": -0.24,
       "SAmount": 0,
-      "ServerTime": "10:36:05.352",
-      "ShortTurnover": 0.05,
+      "ServerTime": "10:54:25.140",
+      "ShortTurnover": 0.02,
       "Turnover": 0,
-      "Unknown": 5325,
-      "Vol": 778138,
-      "VolRiseSpeed": 0.6649165153503418
+      "Unknown": 2637,
+      "Vol": 876420,
+      "VolRiseSpeed": 0.2519514262676239
     },
     {
-      "Active1": 1327,
-      "Active2": 1327,
-      "Amount": 387985216,
+      "Active1": 1695,
+      "Active2": 1695,
+      "Amount": 450568256,
       "AskLevels": [
         {
-          "Price": 3.02,
-          "Vol": 9557
+          "Price": 3.01,
+          "Vol": 4847
         }
       ],
       "BidLevels": [
         {
-          "Price": 3.01,
-          "Vol": 3232
+          "Price": 3,
+          "Vol": 13565
         }
       ],
       "Close": 3.01,
       "Code": "000002",
-      "CurVol": 208,
-      "Depth": 41.09386444091797,
+      "CurVol": 267,
+      "Depth": 50.555049896240234,
       "High": 3.1,
-      "InVol": 698626,
+      "InVol": 781283,
       "Low": 3,
       "Market": 0,
-      "Min2Amount": 6949280,
+      "Min2Amount": 8597728,
       "NegPrice": -3.01,
       "Open": 3.08,
       "OpenAmount": 162214,
       "OpeningRush": 1.32,
-      "OutVol": 582031,
+      "OutVol": 707560,
       "PreClose": 3.08,
       "Price": 3.01,
-      "RiseSpeed": -0.65,
+      "RiseSpeed": 0,
       "SAmount": 0,
-      "ServerTime": "10:36:10.800",
-      "ShortTurnover": 0.1,
+      "ServerTime": "10:54:30.600",
+      "ShortTurnover": 0.08,
       "Turnover": 0,
-      "Unknown": 4621,
-      "Vol": 1280656,
-      "VolRiseSpeed": 0.6790579557418823
+      "Unknown": 716,
+      "Vol": 1488843,
+      "VolRiseSpeed": 0.5921075940132141
     },
     {
-      "Active1": 769,
-      "Active2": 769,
-      "Amount": 34761560,
+      "Active1": 932,
+      "Active2": 932,
+      "Amount": 42189316,
       "AskLevels": [
         {
-          "Price": 5.09,
-          "Vol": 717
+          "Price": 5.08,
+          "Vol": 657
         }
       ],
       "BidLevels": [
         {
-          "Price": 5.08,
-          "Vol": 1575
+          "Price": 5.07,
+          "Vol": 1059
         }
       ],
       "Close": 5.08,
       "Code": "000006",
       "CurVol": 7,
-      "Depth": -21.247663497924805,
+      "Depth": -1.7948718070983887,
       "High": 5.26,
-      "InVol": 44926,
-      "Low": 5.08,
+      "InVol": 54470,
+      "Low": 5.06,
       "Market": 0,
-      "Min2Amount": 706668,
+      "Min2Amount": 22336,
       "NegPrice": -5.08,
       "Open": 5.21,
       "OpenAmount": 1985,
       "OpeningRush": 0,
-      "OutVol": 22467,
+      "OutVol": 27563,
       "PreClose": 5.25,
       "Price": 5.08,
-      "RiseSpeed": -0.77,
-      "SAmount": -1,
-      "ServerTime": "10:36:09.557",
-      "ShortTurnover": 0.1,
+      "RiseSpeed": 0.2,
+      "SAmount": 0,
+      "ServerTime": "10:54:29.358",
+      "ShortTurnover": 0.01,
       "Turnover": 0,
-      "Unknown": 13,
-      "Vol": 67393,
-      "VolRiseSpeed": 1.8803738355636597
+      "Unknown": 12,
+      "Vol": 82033,
+      "VolRiseSpeed": 0.23049908876419067
     },
     {
-      "Active1": 857,
-      "Active2": 857,
-      "Amount": 33616528,
+      "Active1": 1030,
+      "Active2": 1030,
+      "Amount": 37555512,
       "AskLevels": [
         {
-          "Price": 7.9,
-          "Vol": 2
+          "Price": 7.95,
+          "Vol": 48
         }
       ],
       "BidLevels": [
         {
-          "Price": 7.89,
-          "Vol": 50
+          "Price": 7.93,
+          "Vol": 117
         }
       ],
-      "Close": 7.89,
+      "Close": 7.95,
       "Code": "000007",
-      "CurVol": 58,
-      "Depth": 74.91675567626953,
+      "CurVol": 1,
+      "Depth": 55.083457946777344,
       "High": 8.33,
-      "InVol": 25476,
+      "InVol": 28439,
       "Low": 7.87,
       "Market": 0,
-      "Min2Amount": 259868,
-      "NegPrice": -7.89,
+      "Min2Amount": 276928,
+      "NegPrice": -7.95,
       "Open": 8.32,
       "OpenAmount": 1007,
       "OpeningRush": 0,
-      "OutVol": 16264,
+      "OutVol": 18281,
       "PreClose": 8.32,
-      "Price": 7.89,
-      "RiseSpeed": -0.37,
-      "SAmount": -2,
-      "ServerTime": "10:36:07.871",
-      "ShortTurnover": 0.08,
+      "Price": 7.95,
+      "RiseSpeed": 0.51,
+      "SAmount": 1,
+      "ServerTime": "10:54:27.635",
+      "ShortTurnover": 0.04,
       "Turnover": 0,
-      "Unknown": 13,
-      "Vol": 41740,
-      "VolRiseSpeed": 0.6135773658752441
+      "Unknown": 12,
+      "Vol": 46720,
+      "VolRiseSpeed": 0.30253201723098755
     },
     {
-      "Active1": 456,
-      "Active2": 456,
-      "Amount": 10130732,
+      "Active1": 503,
+      "Active2": 503,
+      "Amount": 10766278,
       "AskLevels": [
         {
           "Price": 2.07,
-          "Vol": 4085
+          "Vol": 5246
         }
       ],
       "BidLevels": [
         {
           "Price": 2.06,
-          "Vol": 18160
+          "Vol": 16741
         }
       ],
       "Close": 2.07,
       "Code": "000008",
-      "CurVol": 22,
-      "Depth": -2.59934139251709,
+      "CurVol": 24,
+      "Depth": -0.9017636179924011,
       "High": 2.09,
-      "InVol": 34788,
+      "InVol": 36386,
       "Low": 2.06,
       "Market": 0,
-      "Min2Amount": 33434,
+      "Min2Amount": 12607,
       "NegPrice": -2.07,
       "Open": 2.08,
       "OpenAmount": 703,
       "OpeningRush": 0,
-      "OutVol": 14060,
+      "OutVol": 15540,
       "PreClose": 2.09,
       "Price": 2.07,
-      "RiseSpeed": 0,
+      "RiseSpeed": 0.49,
       "SAmount": 0,
-      "ServerTime": "10:36:11.364",
+      "ServerTime": "10:54:31.164",
       "ShortTurnover": 0.01,
       "Turnover": 0,
       "Unknown": 12,
-      "Vol": 48848,
-      "VolRiseSpeed": 0.48673486709594727
+      "Vol": 51926,
+      "VolRiseSpeed": 0.3007377088069916
     },
     {
-      "Active1": 890,
-      "Active2": 890,
-      "Amount": 23668520,
+      "Active1": 1164,
+      "Active2": 1164,
+      "Amount": 28708320,
       "AskLevels": [
         {
           "Price": 6.14,
-          "Vol": 24
+          "Vol": 118
         }
       ],
       "BidLevels": [
         {
           "Price": 6.13,
-          "Vol": 1033
+          "Vol": 398
         }
       ],
-      "Close": 6.14,
+      "Close": 6.13,
       "Code": "000009",
-      "CurVol": 123,
-      "Depth": 49.325191497802734,
+      "CurVol": 2,
+      "Depth": 65.83649444580078,
       "High": 6.21,
-      "InVol": 23877,
-      "Low": 6.13,
+      "InVol": 28967,
+      "Low": 6.12,
       "Market": 0,
-      "Min2Amount": 1047110,
-      "NegPrice": -6.14,
+      "Min2Amount": 741964,
+      "NegPrice": -6.13,
       "Open": 6.16,
       "OpenAmount": 2877,
       "OpeningRush": 0,
-      "OutVol": 14478,
+      "OutVol": 17599,
       "PreClose": 6.19,
-      "Price": 6.14,
-      "RiseSpeed": -0.31,
-      "SAmount": 1,
-      "ServerTime": "10:36:08.922",
-      "ShortTurnover": 0.04,
+      "Price": 6.13,
+      "RiseSpeed": 0,
+      "SAmount": 0,
+      "ServerTime": "10:54:28.728",
+      "ShortTurnover": 0.03,
       "Turnover": 0,
-      "Unknown": 1420,
-      "Vol": 38355,
-      "VolRiseSpeed": 2.3757548332214355
+      "Unknown": 3725,
+      "Vol": 46565,
+      "VolRiseSpeed": 1.7445399761199951
     },
     {
-      "Active1": 430,
-      "Active2": 430,
-      "Amount": 13928089,
+      "Active1": 476,
+      "Active2": 476,
+      "Amount": 14216349,
       "AskLevels": [
         {
           "Price": 0.97,
-          "Vol": 3935
+          "Vol": 9023
         }
       ],
       "BidLevels": [
         {
           "Price": 0.96,
-          "Vol": 20171
+          "Vol": 28159
         }
       ],
       "Close": 0.96,
       "Code": "000010",
       "CurVol": 3,
-      "Depth": -44.0632438659668,
+      "Depth": -39.65153121948242,
       "High": 0.99,
-      "InVol": 79308,
+      "InVol": 82173,
       "Low": 0.96,
       "Market": 0,
-      "Min2Amount": 32767,
+      "Min2Amount": 89088,
       "NegPrice": -0.96,
       "Open": 0.96,
       "OpenAmount": 3905,
       "OpeningRush": 0,
-      "OutVol": 63482,
+      "OutVol": 63617,
       "PreClose": 0.97,
       "Price": 0.96,
       "RiseSpeed": 0,
       "SAmount": 0,
-      "ServerTime": "10:36:12.029",
-      "ShortTurnover": 0.07,
+      "ServerTime": "10:54:31.829",
+      "ShortTurnover": 0.01,
       "Turnover": 0,
       "Unknown": 16397,
-      "Vol": 142790,
-      "VolRiseSpeed": 0.5111472606658936
+      "Vol": 145790,
+      "VolRiseSpeed": 0.10761241614818573
     },
     {
-      "Active1": 1108,
-      "Active2": 1108,
-      "Amount": 90081824,
+      "Active1": 1360,
+      "Active2": 1360,
+      "Amount": 102023304,
       "AskLevels": [
         {
-          "Price": 6.59,
-          "Vol": 380
-        }
-      ],
-      "BidLevels": [
-        {
-          "Price": 6.58,
-          "Vol": 36
-        }
-      ],
-      "Close": 6.58,
-      "Code": "000011",
-      "CurVol": 137,
-      "Depth": 3.8563127517700195,
-      "High": 6.97,
-      "InVol": 89363,
-      "Low": 6.57,
-      "Market": 0,
-      "Min2Amount": 2212360,
-      "NegPrice": -6.58,
-      "Open": 6.9,
-      "OpenAmount": 20293,
-      "OpeningRush": 2.68,
-      "OutVol": 45352,
-      "PreClose": 6.89,
-      "Price": 6.58,
-      "RiseSpeed": -0.74,
-      "SAmount": 0,
-      "ServerTime": "10:36:08.657",
-      "ShortTurnover": 0.46,
-      "Turnover": 0,
-      "Unknown": 12,
-      "Vol": 134715,
-      "VolRiseSpeed": 0.8391738533973694
-    },
-    {
-      "Active1": 753,
-      "Active2": 753,
-      "Amount": 17705808,
-      "AskLevels": [
-        {
-          "Price": 3.07,
+          "Price": 6.57,
           "Vol": 1
         }
       ],
       "BidLevels": [
         {
-          "Price": 3.06,
-          "Vol": 4437
+          "Price": 6.56,
+          "Vol": 208
         }
       ],
-      "Close": 3.07,
-      "Code": "000012",
-      "CurVol": 616,
-      "Depth": 7.234618186950684,
-      "High": 3.14,
-      "InVol": 37881,
-      "Low": 3.06,
+      "Close": 6.56,
+      "Code": "000011",
+      "CurVol": 510,
+      "Depth": 63.4782600402832,
+      "High": 6.97,
+      "InVol": 102445,
+      "Low": 6.53,
       "Market": 0,
-      "Min2Amount": 698306,
-      "NegPrice": -3.07,
-      "Open": 3.12,
-      "OpenAmount": 368,
-      "OpeningRush": -0.31,
-      "OutVol": 19344,
-      "PreClose": 3.13,
-      "Price": 3.07,
-      "RiseSpeed": -0.31,
+      "Min2Amount": 878128,
+      "NegPrice": -6.56,
+      "Open": 6.9,
+      "OpenAmount": 20293,
+      "OpeningRush": 2.68,
+      "OutVol": 50492,
+      "PreClose": 6.89,
+      "Price": 6.56,
+      "RiseSpeed": 0.15,
       "SAmount": 0,
-      "ServerTime": "10:36:10.763",
-      "ShortTurnover": 0.09,
+      "ServerTime": "10:54:28.469",
+      "ShortTurnover": 0.15,
       "Turnover": 0,
-      "Unknown": 12,
-      "Vol": 57225,
-      "VolRiseSpeed": 2.995079278945923
+      "Unknown": 3789,
+      "Vol": 152936,
+      "VolRiseSpeed": 0.2899330258369446
     },
     {
-      "Active1": 573,
-      "Active2": 573,
-      "Amount": 12550036,
+      "Active1": 983,
+      "Active2": 983,
+      "Amount": 21726224,
       "AskLevels": [
         {
-          "Price": 8.13,
-          "Vol": 75
+          "Price": 3.08,
+          "Vol": 3182
         }
       ],
       "BidLevels": [
         {
+          "Price": 3.07,
+          "Vol": 71
+        }
+      ],
+      "Close": 3.07,
+      "Code": "000012",
+      "CurVol": 15,
+      "Depth": 30.584442138671875,
+      "High": 3.14,
+      "InVol": 45641,
+      "Low": 3.06,
+      "Market": 0,
+      "Min2Amount": 206296,
+      "NegPrice": -3.07,
+      "Open": 3.12,
+      "OpenAmount": 368,
+      "OpeningRush": -0.31,
+      "OutVol": 24692,
+      "PreClose": 3.13,
+      "Price": 3.07,
+      "RiseSpeed": 0.33,
+      "SAmount": 0,
+      "ServerTime": "10:54:30.564",
+      "ShortTurnover": 0.02,
+      "Turnover": 0,
+      "Unknown": 12,
+      "Vol": 70333,
+      "VolRiseSpeed": 0.5113050937652588
+    },
+    {
+      "Active1": 711,
+      "Active2": 711,
+      "Amount": 14579937,
+      "AskLevels": [
+        {
           "Price": 8.12,
-          "Vol": 52
+          "Vol": 14
+        }
+      ],
+      "BidLevels": [
+        {
+          "Price": 8.11,
+          "Vol": 35
         }
       ],
       "Close": 8.12,
       "Code": "000014",
-      "CurVol": 1,
-      "Depth": 25.78125,
+      "CurVol": 50,
+      "Depth": 27.07889175415039,
       "High": 8.34,
-      "InVol": 9265,
-      "Low": 8.12,
+      "InVol": 10596,
+      "Low": 8.08,
       "Market": 0,
-      "Min2Amount": 184540,
+      "Min2Amount": 143622,
       "NegPrice": -8.12,
       "Open": 8.28,
       "OpenAmount": 356,
       "OpeningRush": 0,
-      "OutVol": 6028,
+      "OutVol": 7200,
       "PreClose": 8.33,
       "Price": 8.12,
-      "RiseSpeed": -0.72,
+      "RiseSpeed": 0.37,
       "SAmount": 0,
-      "ServerTime": "10:36:07.734",
-      "ShortTurnover": 0.1,
+      "ServerTime": "10:54:27.533",
+      "ShortTurnover": 0.02,
       "Turnover": 0,
       "Unknown": 13,
-      "Vol": 15293,
-      "VolRiseSpeed": 1.5057857036590576
+      "Vol": 17796,
+      "VolRiseSpeed": 0.3650784492492676
     }
   ]
 }

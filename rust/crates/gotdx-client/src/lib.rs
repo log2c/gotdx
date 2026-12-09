@@ -17,6 +17,7 @@ pub mod high;
 pub mod hosts;
 mod low;
 pub mod options;
+pub mod subscribe;
 
 pub use client::Client;
 pub use error::{Error, Result};
@@ -27,6 +28,7 @@ pub use hosts::{
     HostInfo, HostProbeResult,
 };
 pub use options::{ClientBuilder, ClientOptions, Mode};
+pub use subscribe::{Subscriber, Subscription};
 
 pub use gotdx_proto as proto;
 pub use gotdx_types as types;

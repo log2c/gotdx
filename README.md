@@ -34,7 +34,7 @@
 <a id="rust"></a>
 ## Rust 客户端
 
-仓库内新增了 Rust 重写（`rust/`，M1 垂直切片）：async 内核、可选 blocking 封装、主行情连接池与核心协议，协议请求字节和解析结果由 Go 生成的夹具逐字段校验。完整说明见 [`rust/README.md`](rust/README.md)，进度与未移植能力见 [`rust/parity/STATUS.md`](rust/parity/STATUS.md)。
+仓库内新增了 Rust 重写（`rust/`，M1/M2 主行情）：async 内核、可选 blocking 封装、主行情连接池与核心/补全协议，协议请求字节和解析结果由 Go 生成的夹具逐字段校验。完整说明见 [`rust/README.md`](rust/README.md)，进度与未移植能力见 [`rust/parity/STATUS.md`](rust/parity/STATUS.md)。
 
 ```rust
 use gotdx::types::Market;
@@ -54,7 +54,7 @@ async fn main() -> gotdx::Result<()> {
 - 验证：`cargo test --workspace --features blocking && cargo run -p xtask -- check`
 - 上游同步：`cargo run -p xtask -- sync`，按 [`rust/PORTING.md`](rust/PORTING.md) 处理漂移。
 
-Rust 侧当前覆盖主行情核心协议；Ex/MAC/F10/ICFQS/缓存等已在 `rust/parity/families.toml` 标记为 deferred。
+Rust 侧当前覆盖主行情核心与 M2 补全协议；F10/Ex/MAC/ICFQS/缓存等已在 `rust/parity/families.toml` 标记为 deferred。
 
 <a id="quickstart"></a>
 ## 快速开始
