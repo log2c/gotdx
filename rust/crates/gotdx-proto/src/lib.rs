@@ -13,6 +13,7 @@ pub mod wire;
 
 pub use codec::{
     base_unit, decode_date_num, format_server_time, gbk_to_utf8, get_volume, parse_ymd, today_date,
+    GetPrice, GetTime, Int, Int64, Reverse, Uint16, Uint32, Uint64, Utf8ToGbk,
 };
 pub use error::{Error, Result};
 pub use protocols::*;

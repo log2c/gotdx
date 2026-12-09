@@ -12,9 +12,9 @@
 - M3 扩展市场：Ex 登录/服务信息/数量/分类/列表/报价/K 线/历史成交/分时/抽样/板块/映射/表格/文件/实验协议，以及 Ex/Goods 高阶入口；
 - M4 MAC 协议族：板块/成分/动态字段报价/单只与批量报价/逐笔/竞价/分时/K 线/资金流/服务信息/文件/市场监控；
 - M5：ICFQS TQLEX HTTP 客户端（feature `icfqs`）与 Redis 缓存基座（独立 crate `gotdx-cache`）；
-- 43 个协议夹具（请求字节 + 真实响应帧 + Go 解析结果），由 Rust 测试逐字段对比。
+- 43 个协议夹具（请求字节 + 真实响应帧 + Go 解析结果），由 Rust 测试逐字段对比；全部 14 个 parity 家族已标记 ported/not_applicable（见 STATUS）。
 
-尚未覆盖：Web Viewer、期货交易日历、部分 MAC 高级过滤/分页细节、缓存层全能力族。它们已在 `parity/families.toml` 中标记为 deferred。
+尚未覆盖：Web Viewer、期货交易日历、缓存层全能力族；这些项在 STATUS/README 中单独说明。它们已在 `parity/families.toml` 中标记为 deferred。
 
 ## 快速开始
 

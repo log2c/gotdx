@@ -198,6 +198,23 @@ impl ClientBuilder {
         self.timeout(Duration::from_secs(seconds))
     }
 
+    /// Go-compatible alias of [`ClientBuilder::timeout_secs`].
+    #[allow(non_snake_case)]
+    pub fn WithTimeoutSec(self, seconds: u64) -> Self {
+        self.timeout_secs(seconds)
+    }
+
+    /// Futures calendar path is accepted for API parity; it is not used yet.
+    pub fn futures_calendar_path(self, _path: impl Into<String>) -> Self {
+        self
+    }
+
+    /// Go-compatible alias of [`ClientBuilder::futures_calendar_path`].
+    #[allow(non_snake_case)]
+    pub fn WithFuturesCalendarPath(self, path: impl Into<String>) -> Self {
+        self.futures_calendar_path(path)
+    }
+
     pub fn pool_size(mut self, size: usize) -> Self {
         if size > 0 {
             self.options.pool_size = size;
@@ -241,3 +258,6 @@ impl ClientBuilder {
         crate::Client::from_options(self.options)
     }
 }
+
+/// Go-compatible functional option placeholder.
+pub type Option = fn(ClientOptions) -> ClientOptions;

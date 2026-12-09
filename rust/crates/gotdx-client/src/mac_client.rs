@@ -458,6 +458,100 @@ impl Client {
         Ok(out)
     }
 
+    #[allow(non_snake_case)]
+    #[allow(clippy::too_many_arguments)]
+    pub async fn GetMACBoardMembersQuotesDynamicWithFilter(
+        &self,
+        board_symbol: &str,
+        sort_type: u16,
+        start: u32,
+        page_size: u8,
+        sort_order: u8,
+        field_bitmap: [u8; 20],
+    ) -> Result<p::MacBoardMembersQuotesDynamicReply> {
+        self.get_mac_board_members_quotes_dynamic(
+            board_symbol,
+            sort_type,
+            start,
+            page_size,
+            sort_order,
+            field_bitmap,
+        )
+        .await
+    }
+
+    #[allow(non_snake_case)]
+    pub async fn MACBoardMembersWithSort(
+        &self,
+        board_symbol: &str,
+        count: u32,
+        sort_type: u16,
+        sort_order: u16,
+    ) -> Result<Vec<p::MacBoardMemberItem>> {
+        self.mac_board_members(board_symbol, count, sort_type, sort_order)
+            .await
+    }
+
+    #[allow(non_snake_case)]
+    pub async fn MACBoardMembersQuotesWithSort(
+        &self,
+        board_symbol: &str,
+        count: u32,
+        sort_type: u16,
+        sort_order: u8,
+    ) -> Result<Vec<p::MacBoardMemberQuoteItem>> {
+        self.mac_board_members_quotes(board_symbol, count, sort_type, sort_order)
+            .await
+    }
+
+    #[allow(non_snake_case)]
+    pub async fn MACQuotesWithDate(
+        &self,
+        market: u8,
+        code: &str,
+        query_date: u32,
+    ) -> Result<p::MacQuotesReply> {
+        self.get_mac_quotes_with_date(market, code, query_date)
+            .await
+    }
+
+    #[allow(non_snake_case)]
+    pub async fn MACTransactionsWithDate(
+        &self,
+        market: u8,
+        code: &str,
+        start: u32,
+        count: u32,
+        query_date: u32,
+    ) -> Result<Vec<p::MacTransactionItem>> {
+        Ok(self
+            .get_mac_transactions_with_date(market, code, start, count as u16, query_date)
+            .await?
+            .list)
+    }
+
+    #[allow(non_snake_case)]
+    #[allow(clippy::too_many_arguments)]
+    pub async fn MACBoardMembersQuotesDynamicWithFilter(
+        &self,
+        board_symbol: &str,
+        sort_type: u16,
+        start: u32,
+        page_size: u8,
+        sort_order: u8,
+        field_bitmap: [u8; 20],
+    ) -> Result<p::MacBoardMembersQuotesDynamicReply> {
+        self.get_mac_board_members_quotes_dynamic(
+            board_symbol,
+            sort_type,
+            start,
+            page_size,
+            sort_order,
+            field_bitmap,
+        )
+        .await
+    }
+
     pub async fn mac_quotes(&self, market: u8, code: &str) -> Result<p::MacQuotesReply> {
         self.get_mac_quotes(market, code).await
     }

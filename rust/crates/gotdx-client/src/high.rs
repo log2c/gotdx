@@ -2,6 +2,8 @@
 
 use std::collections::{HashMap, HashSet};
 
+use chrono::{Datelike, NaiveTime};
+
 use gotdx_proto::protocols::{
     AuctionData, CompanyCategory, EncryptedQuoteItem, GetFinanceInfoReply, GetHistoryOrdersReply,
     GetHistoryTransactionDataWithTransReply, GetIndexBarsReply, GetIndexInfoReply,
@@ -590,6 +592,51 @@ impl Client {
         self.execute(protocol).await
     }
 
+    #[allow(non_snake_case)]
+    pub async fn GetTodoB(&self) -> Result<RawDataReply> {
+        self.main_todo_b().await
+    }
+
+    #[allow(non_snake_case)]
+    pub async fn GetTodoFDE(&self) -> Result<RawDataReply> {
+        self.main_todo_fde().await
+    }
+
+    #[allow(non_snake_case)]
+    pub async fn GetClient264B(&self) -> Result<RawDataReply> {
+        self.main_client_264b().await
+    }
+
+    #[allow(non_snake_case)]
+    pub async fn GetClient26AC(&self) -> Result<RawDataReply> {
+        self.main_client_26ac().await
+    }
+
+    #[allow(non_snake_case)]
+    pub async fn GetClient26AD(&self) -> Result<RawDataReply> {
+        self.main_client_26ad().await
+    }
+
+    #[allow(non_snake_case)]
+    pub async fn GetClient26AE(&self) -> Result<RawDataReply> {
+        self.main_client_26ae().await
+    }
+
+    #[allow(non_snake_case)]
+    pub async fn GetClient26B1(&self) -> Result<RawDataReply> {
+        self.main_client_26b1().await
+    }
+
+    #[allow(non_snake_case)]
+    pub async fn GetHistoryTickChart(
+        &self,
+        date: u32,
+        market: u8,
+        code: &str,
+    ) -> Result<Vec<HistoryMinuteTimeData>> {
+        self.stock_history_tick_chart(date, market, code).await
+    }
+
     pub async fn main_todo_b(&self) -> Result<RawDataReply> {
         let protocol = gotdx_proto::protocols::todo_b();
         self.execute_raw_protocol(&protocol).await
@@ -625,6 +672,93 @@ impl Client {
         self.execute_raw_protocol(&protocol).await
     }
 
+    /// Reconstructs the missing 09:30 one-minute bar for 1-minute/ExHQ
+    /// categories, mirroring Go `StockKLine930`. Errors are reported as `Err`
+    /// but, like Go, a missing heartbeat/transaction simply leaves the list
+    /// unchanged.
+    pub async fn stock_kline_930(
+        &self,
+        category: u16,
+        market: u8,
+        code: &str,
+        reply: &mut gotdx_proto::protocols::GetSecurityBarsReply,
+    ) -> Result<()> {
+        if category != 1 && category != 7 {
+            return Ok(());
+        }
+        let Some(info) = self.get_server_heartbeat().await.ok() else {
+            return Ok(());
+        };
+        let target = NaiveTime::from_hms_opt(9, 31, 0).expect("valid");
+        let mut list = Vec::with_capacity(reply.list.len() + 1);
+        for mut bar in reply.list.drain(..) {
+            if bar.date_time.time() == target {
+                let date_num = format!(
+                    "{:04}{:02}{:02}",
+                    bar.date_time.year(),
+                    bar.date_time.month(),
+                    bar.date_time.day()
+                )
+                .parse::<u32>()
+                .unwrap_or(0);
+                let first = if date_num == info.date {
+                    self.stock_full_transaction(market, code)
+                        .await
+                        .ok()
+                        .and_then(|items| items.first().map(|item| (item.price, item.vol)))
+                } else {
+                    self.stock_history_full_transaction(date_num, market, code)
+                        .await
+                        .ok()
+                        .and_then(|items| items.first().map(|item| (item.price, item.vol)))
+                };
+                if let Some((price, vol)) = first {
+                    let dt = bar
+                        .date_time
+                        .date()
+                        .and_hms_opt(9, 30, 0)
+                        .unwrap_or(bar.date_time);
+                    let mut built = SecurityBar {
+                        open: price,
+                        high: price,
+                        low: price,
+                        close: price,
+                        pre_close: bar.pre_close,
+                        vol: vol as f64,
+                        amount: vol as f64 * price * 100.0,
+                        year: dt.year(),
+                        month: dt.month() as i32,
+                        day: dt.day() as i32,
+                        hour: 9,
+                        minute: 30,
+                        date_time: dt,
+                        ..Default::default()
+                    };
+                    built.rise_rate = built.rise_rate();
+                    built.rise_price = built.rise_price();
+                    list.push(built);
+                    bar.pre_close = price;
+                }
+            }
+            list.push(bar);
+        }
+        reply.count = list.len() as u16;
+        reply.list = list;
+        Ok(())
+    }
+
+    /// Go-compatible alias of [`Client::stock_kline_930`].
+    #[allow(non_snake_case)]
+    pub async fn StockKLine930(
+        &self,
+        category: u16,
+        market: u8,
+        code: &str,
+        reply: &mut gotdx_proto::protocols::GetSecurityBarsReply,
+    ) -> Result<()> {
+        self.stock_kline_930(category, market, code, reply).await
+    }
+
     /// Returns F10 categories for one security.
     pub async fn stock_company_categories(
         &self,
@@ -636,6 +770,11 @@ impl Client {
 
     /// Aggregated F10 bundle: sections (hard error on any failure), plus
     /// best-effort XDXR and finance data.
+    #[allow(non_snake_case)]
+    pub async fn GetCompanyInfo(&self, market: u8, code: &str) -> Result<CompanyInfoBundle> {
+        self.stock_f10(market, code).await
+    }
+
     pub async fn stock_f10(&self, market: u8, code: &str) -> Result<CompanyInfoBundle> {
         let categories = self.get_company_categories(market, code).await?;
         let mut sections = Vec::with_capacity(categories.categories.len());

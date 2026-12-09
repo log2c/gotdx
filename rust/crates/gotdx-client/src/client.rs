@@ -117,6 +117,18 @@ impl Client {
         self.inner.connect().await
     }
 
+    /// Go-compatible alias of [`Client::connect`].
+    #[allow(non_snake_case)]
+    pub async fn ConnectEx(&self) -> Result<()> {
+        self.connect().await
+    }
+
+    /// Go-compatible alias of [`Client::connect`] for MAC modes.
+    #[allow(non_snake_case)]
+    pub async fn ConnectMAC(&self) -> Result<()> {
+        self.connect().await
+    }
+
     /// Closes all pooled connections and background loops. Idempotent.
     pub async fn disconnect(&self) -> Result<()> {
         self.inner.disconnect();

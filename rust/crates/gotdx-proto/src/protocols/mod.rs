@@ -4,6 +4,7 @@ pub mod ex;
 pub mod files;
 pub mod finance;
 pub mod hello1;
+pub mod hello2;
 pub mod index;
 pub mod kline;
 pub mod m2;
@@ -18,7 +19,7 @@ pub mod tick;
 pub mod trans;
 pub mod transaction;
 
-pub use common::{code6, Level, Protocol, Stock};
+pub use common::{code6, Level, Protocol, RequestBuilder, ResponseParser, Stock};
 pub use company::{
     CompanyCategory, GetCompanyCategory, GetCompanyCategoryReply, GetCompanyCategoryRequest,
     GetCompanyContent, GetCompanyContentReply, GetCompanyContentRequest, GetXDXRInfo,
@@ -49,6 +50,7 @@ pub use files::{
 };
 pub use finance::{GetFinanceInfo, GetFinanceInfoReply, GetFinanceInfoRequest};
 pub use hello1::{Hello1, Hello1Reply, Hello1Request};
+pub use hello2::{Hello2, Hello2Reply, Hello2Request};
 pub use index::{
     GetIndexInfo, GetIndexInfoReply, GetIndexInfoRequest, GetIndexMomentum, GetIndexMomentumReply,
     GetIndexMomentumRequest, GetVolumeProfile, GetVolumeProfileReply, GetVolumeProfileRequest,

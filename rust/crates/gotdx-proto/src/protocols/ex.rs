@@ -1076,6 +1076,15 @@ pub struct ExKLineItem {
 }
 
 impl ExKLineItem {
+    #[allow(non_snake_case)]
+    pub fn GetRisePrice(&self) -> f64 {
+        self.rise_price()
+    }
+    #[allow(non_snake_case)]
+    pub fn GetRiseRate(&self) -> f64 {
+        self.rise_rate()
+    }
+
     pub fn rise_price(&self) -> f64 {
         if self.pre_close == 0.0 {
             self.close - self.open
@@ -2048,6 +2057,10 @@ pub struct ExGetTableChunkReply {
 pub struct ExTable {
     request: ExGetTableChunkRequest,
 }
+
+pub type ExGetTable = ExTable;
+pub type ExGetTableDetail = ExTableDetail;
+pub type ExGetTableChunk = ExGetTableChunkRequest;
 
 #[derive(Debug, Clone)]
 pub struct ExTableDetail {

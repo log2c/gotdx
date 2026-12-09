@@ -364,7 +364,8 @@ fn decode_index_time(category: u16, num: u32) -> Option<NaiveDateTime> {
 
 /// Mirrors Go `proto.FixKlineTimeIndexBar`: only for today's 13:00-15:00 window,
 /// rewrite a 13:00 bar at the tail to 11:30.
-fn fix_kline_time_index_bar(list: &mut [IndexBar]) {
+#[allow(non_snake_case)]
+pub fn FixKlineTimeIndexBar(list: &mut [IndexBar]) {
     let Some(last) = list.last() else {
         return;
     };
@@ -455,7 +456,7 @@ impl Protocol for GetIndexBars {
                 list.push(bar);
             }
         }
-        fix_kline_time_index_bar(&mut list);
+        FixKlineTimeIndexBar(&mut list);
         count = count.saturating_sub(1);
         Ok(GetIndexBarsReply { count, list })
     }
@@ -464,6 +465,11 @@ impl Protocol for GetIndexBars {
         reply.count == 0
     }
 }
+
+/// Go-compatible offset request alias.
+pub type GetSecurityBarsOffsetRequest = GetSecurityBarsRequest;
+/// Go-compatible offset reply alias.
+pub type GetSecurityBarsOffsetReply = GetSecurityBarsReply;
 
 /// Offset-encoded K-line protocol (same wire layout, delta prices).
 #[derive(Debug, Clone)]

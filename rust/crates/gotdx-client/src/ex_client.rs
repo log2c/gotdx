@@ -388,6 +388,16 @@ impl Client {
         Ok(content)
     }
 
+    #[allow(non_snake_case)]
+    pub async fn ExGetTable(&self) -> Result<String> {
+        self.ex_table().await
+    }
+
+    #[allow(non_snake_case)]
+    pub async fn ExGetTableDetail(&self) -> Result<String> {
+        self.ex_table_detail().await
+    }
+
     pub async fn ex_table(&self) -> Result<String> {
         self.ex_get_table(false).await
     }

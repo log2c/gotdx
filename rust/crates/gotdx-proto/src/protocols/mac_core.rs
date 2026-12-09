@@ -140,6 +140,8 @@ fn apply_bits(bitmap: &mut [u8; 20], bits: &[u8]) {
 }
 
 /// Either a single field bit or a preset, mirroring Go `MACFieldSelector`.
+pub type MACFieldSelector = MacFieldSelection;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MacFieldSelection {
     Bit(MacFieldBit),

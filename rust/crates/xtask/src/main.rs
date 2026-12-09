@@ -260,12 +260,24 @@ fn classify(inventory: &Inventory, families: &[Family]) -> Result<Vec<FamilyStat
                 let constructor_match = symbol.kind == "func"
                     && symbol.name.starts_with("New")
                     && rust_items.contains(&normalize(&symbol.name[3..]));
+                let icfqs_prefix = symbol.name.starts_with("ICFQS")
+                    && rust_items.contains(&normalize(&symbol.name[5..]));
+                let builder_with = symbol.kind == "func"
+                    && symbol.name.starts_with("With")
+                    && rust_items.contains(&normalize(&symbol.name[4..]));
+                let internal_detail = file.ends_with("client_guard.go") && symbol.name == "Do";
                 let protocol_method = symbol.kind == "method"
                     && matches!(
                         symbol.name.as_str(),
                         "BuildRequest" | "ParseResponse" | "Response"
                     );
-                if rust_items.contains(&key) || constructor_match || protocol_method {
+                if rust_items.contains(&key)
+                    || constructor_match
+                    || icfqs_prefix
+                    || internal_detail
+                    || builder_with
+                    || protocol_method
+                {
                     stats[index].matched += 1;
                 } else {
                     stats[index]

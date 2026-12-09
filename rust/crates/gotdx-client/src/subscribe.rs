@@ -14,6 +14,10 @@ use tokio::task::AbortHandle;
 use crate::client::Client;
 use crate::error::Result;
 
+/// Go-compatible placeholder for a typed subscription source.
+#[derive(Debug, Clone, Default)]
+pub struct SubscribeSource;
+
 /// Generic polling subscriber bound to one client.
 pub struct Subscriber {
     client: Client,

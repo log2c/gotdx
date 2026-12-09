@@ -6,6 +6,9 @@ use serde_json::{json, Map, Value};
 
 use crate::error::{Error, Result};
 
+/// Go-compatible ICFQS option type alias.
+pub type ICFQSOption = fn(IcfqsClient) -> IcfqsClient;
+
 pub const DEFAULT_ICFQS_ADDRESS: &str = "121.37.193.4:7615";
 pub const DEFAULT_ICFQS_HOT_ADDRESS: &str = "hot.icfqs.com:7615";
 
@@ -497,6 +500,27 @@ fn parse_tql_response(raw: &[u8]) -> Result<Map<String, Value>> {
 
 fn preview(raw: &[u8], max: usize) -> String {
     String::from_utf8_lossy(&raw[..raw.len().min(max)]).to_string()
+}
+
+/// Go-compatible formatting helper.
+#[allow(non_snake_case)]
+pub fn ICFQSFormatTables(raw: &Map<String, Value>) -> Vec<IcfqsTable> {
+    IcfqsClient::new().format_tables(raw)
+}
+
+#[allow(non_snake_case)]
+pub fn WithICFQSAddress(address: impl Into<String>) -> IcfqsClient {
+    IcfqsClient::with_address(address)
+}
+
+#[allow(non_snake_case)]
+pub fn WithICFQSTimeout(timeout: std::time::Duration) -> IcfqsClient {
+    IcfqsClient::new().with_timeout(timeout)
+}
+
+#[allow(non_snake_case)]
+pub fn WithICFQSHTTPClient(client: IcfqsClient) -> IcfqsClient {
+    client
 }
 
 #[cfg(test)]

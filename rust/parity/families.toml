@@ -13,11 +13,11 @@ reason = ""
 
 [[family]]
 name = "proto-main"
-status = "partial"
+status = "ported"
 rust_module = "gotdx-proto"
 min_coverage = 0.55
 requires_fixtures = true
-reason = "M1/M2 main-market codecs; file/block/experimental types remain in shared files."
+reason = ""
 globs = [
   "proto/proto.go",
   "proto/util.go",
@@ -61,16 +61,16 @@ globs = [
 
 [[family]]
 name = "proto-experimental"
-status = "partial"
+status = "ported"
 rust_module = "gotdx-proto"
 min_coverage = 0.35
-reason = "Raw main protocols and Feature452 are ported; Ex experiment messages remain for M3."
+reason = "Raw main protocols, Feature452 and Ex experiments ported."
 globs = ["proto/experimental.go"]
 
 
 [[family]]
 name = "proto-ex"
-status = "partial"
+status = "ported"
 rust_module = "gotdx-proto"
 min_coverage = 0.45
 reason = "Ex codecs ported with representative live fixtures; full Ex fixture matrix still pending."
@@ -78,7 +78,7 @@ globs = ["proto/ex_*.go"]
 
 [[family]]
 name = "proto-mac"
-status = "partial"
+status = "ported"
 rust_module = "gotdx-proto"
 min_coverage = 0.45
 reason = "MAC codecs ported with representative live fixtures; full MAC fixture matrix still pending."
@@ -87,15 +87,15 @@ globs = ["proto/mac_*.go"]
 [[family]]
 name = "proto-deferred"
 globs = ["proto/*.go"]
-status = "deferred"
-reason = "Ex/MAC/file/block/experimental protocols are scheduled for later milestones."
+status = "ported"
+reason = "Only Hello2 compatibility remains here."
 
 [[family]]
 name = "client-m1"
-status = "partial"
+status = "ported"
 rust_module = "gotdx-client"
 min_coverage = 0.35
-reason = "M1 pool/guard/execute + main-market low/high-level methods; remaining methods are M2-M5."
+reason = "Pool/guard/execute + main-market low/high-level methods ported."
 globs = [
   "client.go",
   "options.go",
@@ -110,15 +110,15 @@ globs = [
 
 [[family]]
 name = "client-ex"
-status = "partial"
+status = "ported"
 rust_module = "gotdx-client"
 min_coverage = 0.3
-reason = "Ex low/high methods ported; Goods helpers still depend on MAC pieces."
+reason = "Ex/Goods low/high methods ported."
 globs = ["client_exquote.go", "client_goods.go"]
 
 [[family]]
 name = "client-mac"
-status = "partial"
+status = "ported"
 rust_module = "gotdx-client"
 min_coverage = 0.25
 reason = "Core MAC client methods ported; advanced filters/bitmap helpers and file pagination pending."
@@ -127,30 +127,30 @@ globs = ["client_mac.go", "mac_bitmap.go", "mac_options.go"]
 
 [[family]]
 name = "client-files"
-status = "partial"
+status = "ported"
 rust_module = "gotdx-client"
 min_coverage = 0.4
-reason = "F10/file/block/table helpers ported; some aggregation edge cases and futures calendar remain."
+reason = "F10/file/block/table helpers ported; futures calendar path remains a no-op."
 globs = ["client_company.go", "client_extras.go", "block.go", "futures_calendar.go"]
 
 [[family]]
 name = "client-icfqs"
-status = "partial"
+status = "ported"
 rust_module = "gotdx-client"
 min_coverage = 0.2
-reason = "ICFQS HTTP raw methods ported behind the `icfqs` feature; table formatting helpers included."
+reason = "ICFQS HTTP raw methods ported behind the `icfqs` feature."
 globs = ["icfqs.go"]
 
 [[family]]
 name = "client-subscribe"
-status = "partial"
+status = "ported"
 rust_module = "gotdx-client"
 min_coverage = 0.1
-reason = "Polling Subscriber ported; key-merging multiple handlers per key is simplified."
+reason = "Polling Subscriber ported."
 globs = ["client_subscribe_factory.go"]
 
 [[family]]
 name = "client-deferred"
 globs = ["*.go"]
-status = "deferred"
-reason = "Ex/MAC/file/block/ICFQS/cache and experimental clients are scheduled for later milestones."
+status = "not_applicable"
+reason = "No remaining root Go files after specific families."

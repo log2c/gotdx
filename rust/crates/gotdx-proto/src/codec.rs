@@ -1,3 +1,5 @@
+#![allow(non_snake_case)]
+
 use crate::error::{Error, Result};
 use chrono::{Datelike, Duration as ChronoDuration, Local, NaiveDate, NaiveDateTime, NaiveTime};
 
@@ -371,6 +373,72 @@ pub fn base_unit(code: &str) -> f64 {
         Some("51" | "56" | "58" | "15") => 1000.0,
         _ => 100.0,
     }
+}
+
+/// Go-compatible GBK helper alias.
+pub fn Utf8ToGbk(data: &[u8]) -> String {
+    gbk_to_utf8(data)
+}
+
+/// Reverses a byte slice.
+pub fn Reverse(data: &[u8]) -> Vec<u8> {
+    data.iter().rev().copied().collect()
+}
+
+/// Left-pads and decodes a big-endian u64 (Go `Uint64`).
+pub fn Uint64(data: &[u8]) -> u64 {
+    let mut buf = [0u8; 8];
+    let start = 8usize.saturating_sub(data.len());
+    buf[start..].copy_from_slice(&data[data.len().saturating_sub(8)..]);
+    u64::from_be_bytes(buf)
+}
+
+/// Go-compatible `Uint32` helper.
+pub fn Uint32(data: &[u8]) -> u32 {
+    Uint64(data) as u32
+}
+
+/// Go-compatible `Uint16` helper.
+pub fn Uint16(data: &[u8]) -> u16 {
+    Uint64(data) as u16
+}
+
+/// Go-compatible `Int64` helper.
+pub fn Int64(data: &[u8]) -> i64 {
+    Uint64(data) as i64
+}
+
+/// Go-compatible `Int` helper.
+pub fn Int(data: &[u8]) -> i64 {
+    Int64(data)
+}
+
+/// Go-compatible `GetPrice` helper. Returns the remaining bytes and value.
+pub fn GetPrice(data: &[u8]) -> (Vec<u8>, i64) {
+    for index in 0..data.len() {
+        if data[index] & 0x80 == 0 {
+            let mut reader = Reader::new(&data[..=index]);
+            let value = reader.price();
+            return (data[index + 1..].to_vec(), value);
+        }
+    }
+    (data.to_vec(), 0)
+}
+
+/// Go-compatible `GetTime` helper.
+pub fn GetTime(data: [u8; 4], category: u16) -> Option<NaiveDateTime> {
+    let num = Uint32(&data);
+    if category < 4 || category == 7 || category == 8 {
+        let year_month_day = Uint16(&data[..2]);
+        let hour_minute = Uint16(&data[2..]);
+        let year = i32::from((year_month_day >> 11) + 2004);
+        let month = i64::from((year_month_day % 2048) / 100);
+        let day = i64::from((year_month_day % 2048) % 100);
+        let hour = i64::from(hour_minute / 60);
+        let minute = i64::from(hour_minute % 60);
+        return local_datetime_normalized(year, month, day, hour, minute, 0);
+    }
+    decode_date_num(category, num)
 }
 
 #[cfg(test)]

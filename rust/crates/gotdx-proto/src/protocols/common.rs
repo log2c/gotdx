@@ -27,6 +27,30 @@ pub struct Level {
     pub vol: i64,
 }
 
+/// Go-compatible request builder alias trait.
+pub trait RequestBuilder {
+    fn build_request(&self) -> Result<Vec<u8>>;
+}
+
+/// Go-compatible response parser alias trait.
+pub trait ResponseParser {
+    type Reply;
+    fn parse_response(&self, header: &RespHeader, data: &[u8]) -> Result<Self::Reply>;
+}
+
+impl<T: Protocol> RequestBuilder for T {
+    fn build_request(&self) -> Result<Vec<u8>> {
+        Protocol::build_request(self)
+    }
+}
+
+impl<T: Protocol> ResponseParser for T {
+    type Reply = T::Reply;
+    fn parse_response(&self, header: &RespHeader, data: &[u8]) -> Result<Self::Reply> {
+        Protocol::parse_response(self, header, data)
+    }
+}
+
 /// A single TDX request/response protocol.
 pub trait Protocol {
     type Reply;
