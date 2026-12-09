@@ -9,6 +9,7 @@ license.workspace = true
 [features]
 default = []
 blocking = ["tokio/rt-multi-thread"]
+icfqs = ["dep:reqwest", "dep:serde_json"]
 
 [dependencies]
 gotdx-types = { workspace = true }
@@ -19,6 +20,8 @@ flate2 = { workspace = true }
 futures-util = { workspace = true }
 rand = { workspace = true }
 socket2 = { workspace = true }
+serde_json = { workspace = true, optional = true }
+reqwest = { version = "0.12", optional = true, default-features = false, features = ["rustls-tls", "json"] }
 thiserror = { workspace = true }
 tokio = { workspace = true }
 

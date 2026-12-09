@@ -12,11 +12,15 @@ pub mod blocking;
 pub mod client;
 mod conn;
 pub mod error;
+pub mod ex_client;
 mod generated;
 mod guard;
 pub mod high;
 pub mod hosts;
+#[cfg(feature = "icfqs")]
+pub mod icfqs;
 mod low;
+pub mod mac_client;
 pub mod options;
 pub mod subscribe;
 pub mod table;
@@ -30,6 +34,8 @@ pub use hosts::{
     mac_host_addresses, mac_hosts, main_host_addresses, main_hosts, probe_addresses, probe_hosts,
     HostInfo, HostProbeResult,
 };
+#[cfg(feature = "icfqs")]
+pub use icfqs::{IcfqsClient, IcfqsCode, IcfqsTable};
 pub use options::{ClientBuilder, ClientOptions, Mode};
 pub use subscribe::{Subscriber, Subscription};
 

@@ -4,7 +4,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
 use futures_util::stream::{FuturesUnordered, StreamExt};
-use gotdx_proto::protocols::{Hello1, Protocol};
+use gotdx_proto::protocols::{ExLogin, Hello1, Protocol};
 use rand::seq::SliceRandom;
 use tokio::sync::watch;
 use tokio::task::JoinHandle;
@@ -268,7 +268,18 @@ impl ClientInner {
                 let _reply = protocol.parse_response(&header, &payload)?;
             }
             Mode::Mac | Mode::MacEx => {}
-            Mode::Ex => return Err(Error::UnsupportedMode("ex")),
+            Mode::Ex => {
+                let protocol = ExLogin::new();
+                let request = protocol.build_request()?;
+                let (header, payload) = conn
+                    .exchange(
+                        &request,
+                        self.options.effective_timeout(),
+                        self.options.max_retry_times,
+                    )
+                    .await?;
+                let _reply = protocol.parse_response(&header, &payload)?;
+            }
         }
         Ok(Arc::new(conn))
     }

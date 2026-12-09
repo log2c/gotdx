@@ -557,6 +557,114 @@ fn protocol_fixtures_match_go() {
                 );
                 check_protocol(&protocol, &params, &request, &frame, &expected);
             }
+            "ex_login" => {
+                check_protocol(&ExLogin::with_seq(0), &params, &request, &frame, &expected);
+            }
+            "ex_count" => {
+                check_protocol(
+                    &ExGetCount::with_seq(0),
+                    &params,
+                    &request,
+                    &frame,
+                    &expected,
+                );
+            }
+            "ex_category_list" => {
+                check_protocol(
+                    &ExGetCategoryList::with_seq(0),
+                    &params,
+                    &request,
+                    &frame,
+                    &expected,
+                );
+            }
+            "ex_list" => {
+                let protocol = ExGetList::with_seq(
+                    ExGetListRequest {
+                        start: u32_param(&params, "start"),
+                        count: u16_param(&params, "count"),
+                    },
+                    0,
+                );
+                check_protocol(&protocol, &params, &request, &frame, &expected);
+            }
+            "ex_quotes" => {
+                let categories: Vec<u8> = params["categories"]
+                    .as_array()
+                    .expect("categories")
+                    .iter()
+                    .map(|value| value.as_u64().unwrap() as u8)
+                    .collect();
+                let codes = codes_param(&params);
+                let stocks = categories
+                    .iter()
+                    .copied()
+                    .zip(codes)
+                    .map(|(category, code)| ExStock { category, code })
+                    .collect();
+                let protocol = ExGetQuotes::with_seq(ExGetQuotesRequest { stocks }, 0);
+                check_protocol(&protocol, &params, &request, &frame, &expected);
+            }
+            "ex_kline" => {
+                let mut code = [0u8; 9];
+                let name = str_param(&params, "code");
+                let bytes = name.as_bytes();
+                code[..bytes.len().min(9)].copy_from_slice(&bytes[..bytes.len().min(9)]);
+                let protocol = ExGetKLine::with_seq(
+                    ExGetKLineRequest {
+                        category: u8_param(&params, "category"),
+                        code,
+                        period: u16_param(&params, "period"),
+                        times: u16_param(&params, "times"),
+                        start: u32_param(&params, "start"),
+                        count: u16_param(&params, "count"),
+                    },
+                    0,
+                );
+                check_protocol(&protocol, &params, &request, &frame, &expected);
+            }
+            "mac_board_count" => {
+                let protocol = MacBoardCount::with_seq(
+                    MacBoardListRequest {
+                        board_type: u16_param(&params, "board_type"),
+                        ..Default::default()
+                    },
+                    0,
+                );
+                check_protocol(&protocol, &params, &request, &frame, &expected);
+            }
+            "mac_quotes" => {
+                let mut code = [0u8; 22];
+                let name = str_param(&params, "code");
+                let bytes = name.as_bytes();
+                code[..bytes.len().min(22)].copy_from_slice(&bytes[..bytes.len().min(22)]);
+                let protocol = MacQuotes::with_seq(
+                    MacQuotesRequest {
+                        market: u16::from(u8_param(&params, "market")),
+                        code,
+                        ..Default::default()
+                    },
+                    0,
+                );
+                check_protocol(&protocol, &params, &request, &frame, &expected);
+            }
+            "mac_transactions" => {
+                let mut code = [0u8; 22];
+                let name = str_param(&params, "code");
+                let bytes = name.as_bytes();
+                code[..bytes.len().min(22)].copy_from_slice(&bytes[..bytes.len().min(22)]);
+                let protocol = MacTransactions::with_seq(
+                    MacTransactionsRequest {
+                        market: u16::from(u8_param(&params, "market")),
+                        code,
+                        start: u32_param(&params, "start"),
+                        count: u16_param(&params, "count"),
+                        ..Default::default()
+                    },
+                    0,
+                );
+                check_protocol(&protocol, &params, &request, &frame, &expected);
+            }
             other => panic!("unknown fixture: {other}"),
         }
     }

@@ -3,7 +3,7 @@
 - Module: `github.com/bensema/gotdx`
 - Inventory Go version: `go1.27.0`
 - Inventory git commit: `c01a48c3d3da60c1242b8a6ef86c72e018ac5483`
-- Protocol fixtures: `34`
+- Protocol fixtures: `43`
 
 ## Families
 
@@ -12,10 +12,17 @@
 | types | ported | 237 | 237 | 100.0% |  |
 | proto-main | partial | 252 | 236 | 93.7% | M1/M2 main-market codecs; file/block/experimental types remain in shared files. |
 | proto-m2 | ported | 103 | 101 | 98.1% | M2 main-market codecs (auction/rank/unusual/encrypted/old-list/orders/files/server/offset/with-trans); chart-sampling live fixture unavailable on tested hosts. |
-| proto-experimental | partial | 58 | 35 | 60.3% | Raw main protocols and Feature452 are ported; Ex experiment messages remain for M3. |
-| proto-deferred | deferred | 288 | 114 | 39.6% | Ex/MAC/file/block/experimental protocols are scheduled for later milestones. |
-| client-m1 | partial | 149 | 100 | 67.1% | M1 pool/guard/execute + main-market low/high-level methods; remaining methods are M2-M5. |
-| client-deferred | deferred | 358 | 22 | 6.1% | Ex/MAC/file/block/ICFQS/cache and experimental clients are scheduled for later milestones. |
+| proto-experimental | partial | 58 | 58 | 100.0% | Raw main protocols and Feature452 are ported; Ex experiment messages remain for M3. |
+| proto-ex | partial | 130 | 123 | 94.6% | Ex codecs ported with representative live fixtures; full Ex fixture matrix still pending. |
+| proto-mac | partial | 151 | 149 | 98.7% | MAC codecs ported with representative live fixtures; full MAC fixture matrix still pending. |
+| proto-deferred | deferred | 7 | 3 | 42.9% | Ex/MAC/file/block/experimental protocols are scheduled for later milestones. |
+| client-m1 | partial | 149 | 119 | 79.9% | M1 pool/guard/execute + main-market low/high-level methods; remaining methods are M2-M5. |
+| client-ex | partial | 37 | 33 | 89.2% | Ex low/high methods ported; Goods helpers still depend on MAC pieces. |
+| client-mac | partial | 266 | 245 | 92.1% | Core MAC client methods ported; advanced filters/bitmap helpers and file pagination pending. |
+| client-files | partial | 19 | 18 | 94.7% | F10/file/block/table helpers ported; some aggregation edge cases and futures calendar remain. |
+| client-icfqs | partial | 31 | 7 | 22.6% | ICFQS HTTP raw methods ported behind the `icfqs` feature; table formatting helpers included. |
+| client-subscribe | partial | 5 | 4 | 80.0% | Polling Subscriber ported; key-merging multiple handlers per key is simplified. |
+| client-deferred | deferred | 0 | 0 | 100.0% | Ex/MAC/file/block/ICFQS/cache and experimental clients are scheduled for later milestones. |
 
 ## Deferred / missing symbols (first 80)
 
@@ -44,80 +51,96 @@
 - `type:proto/get_security_bars_offset.go.GetSecurityBarsOffsetReply`
 - `type:proto/get_security_bars_offset.go.GetSecurityBarsOffsetRequest`
 
-### proto-experimental
+### proto-ex
 
-- `func:proto/experimental.go.NewExExperiment2487`
-- `func:proto/experimental.go.NewExExperiment2488`
-- `func:proto/experimental.go.NewExGetKLine2`
-- `func:proto/experimental.go.NewExGetListExtra`
-- `func:proto/experimental.go.NewExMapping2562`
-- `type:proto/experimental.go.ExExperiment2487`
-- `type:proto/experimental.go.ExExperiment2487Reply`
-- `type:proto/experimental.go.ExExperiment2487Request`
-- `type:proto/experimental.go.ExExperiment2488`
-- `type:proto/experimental.go.ExExperiment2488Item`
-- `type:proto/experimental.go.ExExperiment2488Reply`
-- `type:proto/experimental.go.ExExperiment2488Request`
-- `type:proto/experimental.go.ExExtraListItem`
-- `type:proto/experimental.go.ExGetKLine2`
-- `type:proto/experimental.go.ExGetKLine2Reply`
-- `type:proto/experimental.go.ExGetKLine2Request`
-- `type:proto/experimental.go.ExGetListExtra`
-- `type:proto/experimental.go.ExGetListExtraReply`
-- `type:proto/experimental.go.ExGetListExtraRequest`
-- `type:proto/experimental.go.ExMapping2562`
-- `type:proto/experimental.go.ExMapping2562Item`
-- `type:proto/experimental.go.ExMapping2562Reply`
-- `type:proto/experimental.go.ExMapping2562Request`
+- `func:proto/ex_file.go.NewExGetTable`
+- `func:proto/ex_file.go.NewExGetTableDetail`
+- `type:proto/ex_file.go.ExGetTable`
+- `type:proto/ex_file.go.ExGetTableChunk`
+- `type:proto/ex_file.go.ExGetTableDetail`
+- `method:proto/ex_kline.go.GetRisePrice`
+- `method:proto/ex_kline.go.GetRiseRate`
+
+### proto-mac
+
+- `method:proto/mac_symbol_bars.go.GetRisePrice`
+- `method:proto/mac_symbol_bars.go.GetRiseRate`
 
 ### proto-deferred
 
-- `func:proto/ex_board.go.NewExGetBoardList`
-- `type:proto/ex_board.go.ExBoardListItem`
-- `type:proto/ex_board.go.ExGetBoardList`
-- `type:proto/ex_board.go.ExGetBoardListReply`
-- `type:proto/ex_board.go.ExGetBoardListRequest`
-- `func:proto/ex_chart.go.NewExGetChartSampling`
-- `func:proto/ex_chart.go.NewExGetHistoryTickChart`
-- `func:proto/ex_chart.go.NewExGetTickChart`
-- `type:proto/ex_chart.go.ExGetChartSampling`
-- `type:proto/ex_chart.go.ExGetChartSamplingReply`
-- `type:proto/ex_chart.go.ExGetChartSamplingRequest`
-- `type:proto/ex_chart.go.ExGetHistoryTickChart`
-- `type:proto/ex_chart.go.ExGetHistoryTickChartReply`
-- `type:proto/ex_chart.go.ExGetHistoryTickChartRequest`
-- `type:proto/ex_chart.go.ExGetTickChart`
-- `type:proto/ex_chart.go.ExGetTickChartReply`
-- `type:proto/ex_chart.go.ExGetTickChartRequest`
-- `type:proto/ex_chart.go.ExTickChartData`
-- `func:proto/ex_file.go.NewExDownloadFile`
-- `func:proto/ex_file.go.NewExGetFileMeta`
-- `func:proto/ex_file.go.NewExGetTable`
-- `func:proto/ex_file.go.NewExGetTableDetail`
-- `type:proto/ex_file.go.ExDownloadFile`
-- `type:proto/ex_file.go.ExDownloadFileRequest`
-- `type:proto/ex_file.go.ExGetFileMeta`
-- `type:proto/ex_file.go.ExGetTable`
-- `type:proto/ex_file.go.ExGetTableChunk`
-- `type:proto/ex_file.go.ExGetTableChunkReply`
-- `type:proto/ex_file.go.ExGetTableChunkRequest`
-- `type:proto/ex_file.go.ExGetTableDetail`
-- `func:proto/ex_kline.go.NewExGetHistoryTransaction`
-- `func:proto/ex_kline.go.NewExGetKLine`
-- `method:proto/ex_kline.go.GetRisePrice`
-- `method:proto/ex_kline.go.GetRiseRate`
-- `type:proto/ex_kline.go.ExGetHistoryTransaction`
-- `type:proto/ex_kline.go.ExGetHistoryTransactionReply`
-- `type:proto/ex_kline.go.ExGetHistoryTransactionRequest`
-- `type:proto/ex_kline.go.ExGetKLine`
-- `type:proto/ex_kline.go.ExGetKLineReply`
-- ...
+- `func:proto/hello2.go.NewHello2`
+- `type:proto/hello2.go.Hello2`
+- `type:proto/hello2.go.Hello2Reply`
+- `type:proto/hello2.go.Hello2Request`
 
 ### client-m1
 
+- `method:client.go.ConnectEx`
+- `method:client_guard.go.Do`
+- `var:client_guard.go.ErrCircuitOpen`
+- `var:client_helpers.go.ErrMarketCodeCount`
+- `method:client_quote.go.GetClient264B`
+- `method:client_quote.go.GetClient26AC`
+- `method:client_quote.go.GetClient26AD`
+- `method:client_quote.go.GetClient26AE`
+- `method:client_quote.go.GetClient26B1`
+- `method:client_quote.go.GetHistoryTickChart`
+- `method:client_quote.go.GetTodoB`
+- `method:client_quote.go.GetTodoFDE`
+- `method:client_unified.go.StockKLine930`
+- `var:hosts.go.ErrNoReachableHosts`
+- `func:options.go.WithEmptyNodeSwitchDisabled`
+- `func:options.go.WithExTCPAddress`
+- `func:options.go.WithExTCPAddressPool`
+- `func:options.go.WithFuturesCalendarPath`
+- `func:options.go.WithGuardConfig`
+- `func:options.go.WithGuardDisabled`
+- `func:options.go.WithMacExTCPAddress`
+- `func:options.go.WithMacExTCPAddressPool`
+- `func:options.go.WithMacTCPAddress`
+- `func:options.go.WithMacTCPAddressPool`
+- `func:options.go.WithPoolSize`
+- `func:options.go.WithSingleConnectionMode`
+- `func:options.go.WithTCPAddress`
+- `func:options.go.WithTCPAddressPool`
+- `func:options.go.WithTimeoutSec`
+- `type:options.go.Option`
+
+### client-ex
+
+- `method:client_exquote.go.ExGetTable`
+- `method:client_exquote.go.ExGetTableDetail`
+- `const:client_goods.go.DefaultGoodsHistoryTransactionCount`
+- `const:client_goods.go.MaxGoodsVarietiesCount`
+
+### client-mac
+
+- `const:client_mac.go.DefaultMACAuctionCount`
+- `const:client_mac.go.DefaultMACAuctionPage`
+- `const:client_mac.go.DefaultMACBoardListCount`
+- `const:client_mac.go.DefaultMACBoardPageSize`
+- `const:client_mac.go.DefaultMACBoardStockCount`
+- `const:client_mac.go.DefaultMACBoardStockPage`
+- `const:client_mac.go.DefaultMACKLineOffsetCount`
+- `const:client_mac.go.DefaultMACMarketMonitorCount`
+- `const:client_mac.go.DefaultMACMarketMonitorPage`
+- `const:client_mac.go.DefaultMACSymbolBarsCount`
+- `const:client_mac.go.DefaultMACSymbolBarsPage`
+- `const:client_mac.go.DefaultMACTransactionsCount`
+- `const:client_mac.go.DefaultMACTransactionsPage`
+- `method:client_mac.go.ConnectMAC`
+- `method:client_mac.go.GetMACBoardMembersQuotesDynamicWithFilter`
 - ...
 
-### client-deferred
+### client-files
+
+- ...
+
+### client-icfqs
+
+- ...
+
+### client-subscribe
 
 - ...
 

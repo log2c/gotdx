@@ -24,5 +24,11 @@ pub mod blocking {
     pub use gotdx_client::blocking::*;
 }
 
+#[cfg(feature = "icfqs")]
+pub use gotdx_client::icfqs::{IcfqsClient, IcfqsCode, IcfqsTable};
+
 /// Upstream Go commit this port was generated from.
 pub const UPSTREAM_COMMIT: &str = env!("GOTDX_UPSTREAM_COMMIT");
+
+#[cfg(feature = "cache")]
+pub use gotdx_cache as cache;

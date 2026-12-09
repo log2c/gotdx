@@ -1,4 +1,4 @@
-# gotdx-rs（Rust 客户端，M1/M2 主行情）
+# gotdx-rs（Rust 客户端，主行情 + Ex/MAC + ICFQS + 缓存）
 
 这是 [`github.com/bensema/gotdx`](https://github.com/bensema/gotdx) 的 Rust 重写。目标是提供与 Go 版**协议字节级兼容**的 async 客户端，并建立一套可长期运行的“上游变更 → 漂移检测 → 移植”机制。
 
@@ -9,9 +9,12 @@
 - M2 主行情补全：集合竞价、排行榜、异动监控、加密行情、旧版列表、历史委托、F10 目录/正文/除权除息与财务、文件元信息/分块下载/板块解析/表格/CSV、服务端公告/心跳/信息、实验原始协议与 Feature452、偏移 K 线、带方向历史成交、图表抽样协议（请求/解析已实现）、轮询订阅 Subscriber；
 - 高阶 `stock_*` 方法（小数位修正、流通股本换手率回填）；
 - async API 与可选 blocking API；
-- 34 个协议夹具（请求字节 + 真实响应帧 + Go 解析结果），由 Rust 测试逐字段对比。
+- M3 扩展市场：Ex 登录/服务信息/数量/分类/列表/报价/K 线/历史成交/分时/抽样/板块/映射/表格/文件/实验协议，以及 Ex/Goods 高阶入口；
+- M4 MAC 协议族：板块/成分/动态字段报价/单只与批量报价/逐笔/竞价/分时/K 线/资金流/服务信息/文件/市场监控；
+- M5：ICFQS TQLEX HTTP 客户端（feature `icfqs`）与 Redis 缓存基座（独立 crate `gotdx-cache`）；
+- 43 个协议夹具（请求字节 + 真实响应帧 + Go 解析结果），由 Rust 测试逐字段对比。
 
-尚未覆盖：扩展市场（Ex）、MAC、ICFQS、Redis 缓存、Web Viewer。它们已在 `parity/families.toml` 中标记为 deferred。
+尚未覆盖：Web Viewer、期货交易日历、部分 MAC 高级过滤/分页细节、缓存层全能力族。它们已在 `parity/families.toml` 中标记为 deferred。
 
 ## 快速开始
 
@@ -65,6 +68,9 @@ cargo run -p gotdx --example blocking
 cargo run -p gotdx --example m2_tools
 cargo run -p gotdx --example stock_f10
 cargo run -p gotdx --example m2_files
+cargo run -p gotdx --example ex_market
+cargo run -p gotdx --example mac_market
+cargo run -p gotdx --features icfqs --example icfqs
 ```
 
 ## 工作区结构
@@ -105,9 +111,11 @@ cargo run -p xtask -- check
 ## 限制
 
 - M1 的 rebalance 只更新可达候选集，尚未实现“显著更快节点切换”的完整策略；
-- `StockKLine930` 的 09:30 首线重建、期货交易日历、图表抽样真实夹具等仍未完成；
+- `StockKLine930` 的 09:30 首线重建、期货交易日历、部分图表抽样真实夹具仍未完成；
+- Ex/MAC 已有代表性真实夹具，但完整协议矩阵仍需继续补齐；
+- 缓存 crate 已提供 KV/TS 基座、锁/熔断/统计与 K 线能力，尚未覆盖 Go cache 的全部能力族；
 - 图表抽样（`get_chart_sampling`）的真实响应夹具未捕获成功，目前由请求/解析单元测试覆盖；
-- Ex/MAC/cache/ICFQS/F10 尚未实现，对应家族在 `STATUS.md` 中标为 deferred；
+- 期货日历、Web Viewer 与缓存全能力族仍在后续路线中，`STATUS.md` 会持续更新；
 - blocking 客户端不能在已有 Tokio runtime 内调用，会返回明确错误。
 
 ## License

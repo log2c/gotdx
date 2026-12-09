@@ -19,10 +19,13 @@ import (
 )
 
 type fixtureSpec struct {
-	Name   string
-	Params map[string]any
-	Build  func() proto.RequestBuilder
-	Parse  func(*proto.RespHeader, []byte) (any, error)
+	Name        string
+	Params      map[string]any
+	Build       func() proto.RequestBuilder
+	Parse       func(*proto.RespHeader, []byte) (any, error)
+	Hosts       []string
+	NoHandshake bool
+	Handshake   func() proto.RequestBuilder
 }
 
 type fixtureMeta struct {
@@ -83,6 +86,9 @@ func runFixtures(outDir string, online bool, only string) error {
 }
 
 func captureOne(outDir string, spec fixtureSpec, hosts []string, commit string) error {
+	if len(spec.Hosts) > 0 {
+		hosts = spec.Hosts
+	}
 	var lastErr error
 	for _, host := range hosts {
 		frame, request, reply, err := capture(host, spec)
@@ -139,26 +145,30 @@ func capture(host string, spec fixtureSpec) ([]byte, []byte, any, error) {
 	defer conn.Close()
 	_ = conn.SetDeadline(time.Now().Add(3 * time.Second))
 
-	// A TDX server requires the Hello1 handshake before business requests.
-	handshake := proto.NewHello1()
-	handshakeBytes, err := handshake.BuildRequest()
-	if err != nil {
-		return nil, nil, nil, err
-	}
-	if _, err := conn.Write(handshakeBytes); err != nil {
-		return nil, nil, nil, err
-	}
-	handshakeHeader := make([]byte, proto.MessageHeaderBytes)
-	if _, err := io.ReadFull(conn, handshakeHeader); err != nil {
-		return nil, nil, nil, fmt.Errorf("handshake header: %w", err)
-	}
-	var hs proto.RespHeader
-	if err := binary.Read(bytes.NewReader(handshakeHeader), binary.LittleEndian, &hs); err != nil {
-		return nil, nil, nil, err
-	}
-	hsPayload := make([]byte, hs.ZipSize)
-	if _, err := io.ReadFull(conn, hsPayload); err != nil {
-		return nil, nil, nil, fmt.Errorf("handshake payload: %w", err)
+	if !spec.NoHandshake {
+		var handshake proto.RequestBuilder = proto.NewHello1()
+		if spec.Handshake != nil {
+			handshake = spec.Handshake()
+		}
+		handshakeBytes, err := handshake.BuildRequest()
+		if err != nil {
+			return nil, nil, nil, err
+		}
+		if _, err := conn.Write(handshakeBytes); err != nil {
+			return nil, nil, nil, err
+		}
+		handshakeHeader := make([]byte, proto.MessageHeaderBytes)
+		if _, err := io.ReadFull(conn, handshakeHeader); err != nil {
+			return nil, nil, nil, fmt.Errorf("handshake header: %w", err)
+		}
+		var hs proto.RespHeader
+		if err := binary.Read(bytes.NewReader(handshakeHeader), binary.LittleEndian, &hs); err != nil {
+			return nil, nil, nil, err
+		}
+		hsPayload := make([]byte, hs.ZipSize)
+		if _, err := io.ReadFull(conn, hsPayload); err != nil {
+			return nil, nil, nil, fmt.Errorf("handshake payload: %w", err)
+		}
 	}
 
 	obj := spec.Build()
@@ -733,6 +743,148 @@ func fixtureSpecs() []fixtureSpec {
 				o := proto.NewGetHistoryTransactionDataWithTrans(&proto.GetHistoryTransactionDataRequest{
 					Date: 20261208, Code: code("000001"),
 				})
+				if err := o.ParseResponse(h, p); err != nil {
+					return nil, err
+				}
+				return o.Response(), nil
+			},
+		},
+
+		{
+			Name: "ex_login", Params: map[string]any{},
+			Hosts: gotdx.ExHostAddresses(), NoHandshake: true,
+			Build: func() proto.RequestBuilder { return proto.NewExLogin() },
+			Parse: func(h *proto.RespHeader, p []byte) (any, error) {
+				o := proto.NewExLogin()
+				if err := o.ParseResponse(h, p); err != nil {
+					return nil, err
+				}
+				return o.Response(), nil
+			},
+		},
+		{
+			Name: "ex_count", Params: map[string]any{},
+			Hosts:     gotdx.ExHostAddresses(),
+			Handshake: func() proto.RequestBuilder { return proto.NewExLogin() },
+			Build:     func() proto.RequestBuilder { return proto.NewExGetCount() },
+			Parse: func(h *proto.RespHeader, p []byte) (any, error) {
+				o := proto.NewExGetCount()
+				if err := o.ParseResponse(h, p); err != nil {
+					return nil, err
+				}
+				return o.Response(), nil
+			},
+		},
+		{
+			Name: "ex_category_list", Params: map[string]any{},
+			Hosts:     gotdx.ExHostAddresses(),
+			Handshake: func() proto.RequestBuilder { return proto.NewExLogin() },
+			Build:     func() proto.RequestBuilder { return proto.NewExGetCategoryList() },
+			Parse: func(h *proto.RespHeader, p []byte) (any, error) {
+				o := proto.NewExGetCategoryList()
+				if err := o.ParseResponse(h, p); err != nil {
+					return nil, err
+				}
+				return o.Response(), nil
+			},
+		},
+		{
+			Name: "ex_list", Params: map[string]any{"start": 0, "count": 10},
+			Hosts:     gotdx.ExHostAddresses(),
+			Handshake: func() proto.RequestBuilder { return proto.NewExLogin() },
+			Build: func() proto.RequestBuilder {
+				return proto.NewExGetList(&proto.ExGetListRequest{Start: 0, Count: 10})
+			},
+			Parse: func(h *proto.RespHeader, p []byte) (any, error) {
+				o := proto.NewExGetList(nil)
+				if err := o.ParseResponse(h, p); err != nil {
+					return nil, err
+				}
+				return o.Response(), nil
+			},
+		},
+		{
+			Name: "ex_quotes", Params: map[string]any{"categories": []int{74}, "codes": []string{"TSLA"}},
+			Hosts:     gotdx.ExHostAddresses(),
+			Handshake: func() proto.RequestBuilder { return proto.NewExLogin() },
+			Build: func() proto.RequestBuilder {
+				return proto.NewExGetQuotes(&proto.ExGetQuotesRequest{Stocks: []proto.ExStock{
+					{Category: 74, Code: "TSLA"},
+				}})
+			},
+			Parse: func(h *proto.RespHeader, p []byte) (any, error) {
+				o := proto.NewExGetQuotes(nil)
+				if err := o.ParseResponse(h, p); err != nil {
+					return nil, err
+				}
+				return o.Response(), nil
+			},
+		},
+		{
+			Name: "ex_kline", Params: map[string]any{
+				"category": 74, "code": "TSLA", "period": 4, "start": 0, "count": 5, "times": 1,
+			},
+			Hosts:     gotdx.ExHostAddresses(),
+			Handshake: func() proto.RequestBuilder { return proto.NewExLogin() },
+			Build: func() proto.RequestBuilder {
+				var code [9]byte
+				copy(code[:], "TSLA")
+				return proto.NewExGetKLine(&proto.ExGetKLineRequest{
+					Category: 74, Code: code, Period: 4, Times: 1, Start: 0, Count: 5,
+				})
+			},
+			Parse: func(h *proto.RespHeader, p []byte) (any, error) {
+				var code [9]byte
+				copy(code[:], "TSLA")
+				o := proto.NewExGetKLine(&proto.ExGetKLineRequest{
+					Category: 74, Code: code, Period: 4, Times: 1, Start: 0, Count: 5,
+				})
+				if err := o.ParseResponse(h, p); err != nil {
+					return nil, err
+				}
+				return o.Response(), nil
+			},
+		},
+		{
+			Name: "mac_board_count", Params: map[string]any{"board_type": 255},
+			Hosts: gotdx.MACHostAddresses(), NoHandshake: true,
+			Build: func() proto.RequestBuilder {
+				return proto.NewMACBoardCount(&proto.MACBoardListRequest{BoardType: 255})
+			},
+			Parse: func(h *proto.RespHeader, p []byte) (any, error) {
+				o := proto.NewMACBoardCount(nil)
+				if err := o.ParseResponse(h, p); err != nil {
+					return nil, err
+				}
+				return o.Response(), nil
+			},
+		},
+		{
+			Name: "mac_quotes", Params: map[string]any{"market": 0, "code": "000001"},
+			Hosts: gotdx.MACHostAddresses(), NoHandshake: true,
+			Build: func() proto.RequestBuilder {
+				var code [22]byte
+				copy(code[:], "000001")
+				return proto.NewMACQuotes(&proto.MACQuotesRequest{Market: 0, Code: code})
+			},
+			Parse: func(h *proto.RespHeader, p []byte) (any, error) {
+				o := proto.NewMACQuotes(nil)
+				if err := o.ParseResponse(h, p); err != nil {
+					return nil, err
+				}
+				return o.Response(), nil
+			},
+		},
+		{
+			Name: "mac_transactions", Params: map[string]any{"market": 0, "code": "000001", "start": 0, "count": 10},
+			Hosts: gotdx.MACHostAddresses(), NoHandshake: true,
+			Build: func() proto.RequestBuilder {
+				var code [22]byte
+				copy(code[:], "000001")
+				return proto.NewMACTransactions(&proto.MACTransactionsRequest{Market: 0, Code: code, Count: 10})
+			},
+			Parse: func(h *proto.RespHeader, p []byte) (any, error) {
+				o := proto.NewMACTransactions(nil)
 				if err := o.ParseResponse(h, p); err != nil {
 					return nil, err
 				}

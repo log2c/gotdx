@@ -67,6 +67,23 @@ min_coverage = 0.35
 reason = "Raw main protocols and Feature452 are ported; Ex experiment messages remain for M3."
 globs = ["proto/experimental.go"]
 
+
+[[family]]
+name = "proto-ex"
+status = "partial"
+rust_module = "gotdx-proto"
+min_coverage = 0.45
+reason = "Ex codecs ported with representative live fixtures; full Ex fixture matrix still pending."
+globs = ["proto/ex_*.go"]
+
+[[family]]
+name = "proto-mac"
+status = "partial"
+rust_module = "gotdx-proto"
+min_coverage = 0.45
+reason = "MAC codecs ported with representative live fixtures; full MAC fixture matrix still pending."
+globs = ["proto/mac_*.go"]
+
 [[family]]
 name = "proto-deferred"
 globs = ["proto/*.go"]
@@ -89,6 +106,48 @@ globs = [
   "client_unified.go",
   "doc.go",
 ]
+
+
+[[family]]
+name = "client-ex"
+status = "partial"
+rust_module = "gotdx-client"
+min_coverage = 0.3
+reason = "Ex low/high methods ported; Goods helpers still depend on MAC pieces."
+globs = ["client_exquote.go", "client_goods.go"]
+
+[[family]]
+name = "client-mac"
+status = "partial"
+rust_module = "gotdx-client"
+min_coverage = 0.25
+reason = "Core MAC client methods ported; advanced filters/bitmap helpers and file pagination pending."
+globs = ["client_mac.go", "mac_bitmap.go", "mac_options.go"]
+
+
+[[family]]
+name = "client-files"
+status = "partial"
+rust_module = "gotdx-client"
+min_coverage = 0.4
+reason = "F10/file/block/table helpers ported; some aggregation edge cases and futures calendar remain."
+globs = ["client_company.go", "client_extras.go", "block.go", "futures_calendar.go"]
+
+[[family]]
+name = "client-icfqs"
+status = "partial"
+rust_module = "gotdx-client"
+min_coverage = 0.2
+reason = "ICFQS HTTP raw methods ported behind the `icfqs` feature; table formatting helpers included."
+globs = ["icfqs.go"]
+
+[[family]]
+name = "client-subscribe"
+status = "partial"
+rust_module = "gotdx-client"
+min_coverage = 0.1
+reason = "Polling Subscriber ported; key-merging multiple handlers per key is simplified."
+globs = ["client_subscribe_factory.go"]
 
 [[family]]
 name = "client-deferred"

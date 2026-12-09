@@ -4,6 +4,7 @@ members = [
     "crates/gotdx",
     "crates/gotdx-types",
     "crates/gotdx-proto",
+    "crates/gotdx-cache",
     "crates/gotdx-client",
     "crates/xtask",
 ]
