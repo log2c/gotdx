@@ -208,7 +208,12 @@ async fn circuit_opens_after_decode_failures() {
 #[tokio::test]
 async fn concurrent_queries_share_the_pool() {
     let server = start_mock(base_behavior(false)).await;
-    let client = client_for(&server.addr);
+    let client = Client::main()
+        .tcp_address(server.addr.clone())
+        .tcp_address_pool(std::iter::empty())
+        .timeout(Duration::from_secs(2))
+        .pool_size(8)
+        .build();
     let mut tasks = Vec::new();
     for _ in 0..8 {
         let client = client.clone();

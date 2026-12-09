@@ -27,6 +27,8 @@ jobs:
 
   parity:
     runs-on: ubuntu-latest
+    env:
+      GOFLAGS: -mod=mod
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -36,8 +38,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: go deps
         run: |
-          go mod download
-          (cd rust/tools && go mod download)
+          go mod download all
+          (cd rust/tools && go mod download all)
       - name: go tests
         run: go test ./...
       - name: rust tool tests
