@@ -7,9 +7,10 @@ rust-version.workspace = true
 license.workspace = true
 
 [features]
-default = []
+default = ["futures-calendar"]
 blocking = ["tokio/rt-multi-thread"]
 icfqs = ["dep:reqwest", "dep:serde_json"]
+futures-calendar = ["dep:rusqlite"]
 
 [dependencies]
 gotdx-types = { workspace = true }
@@ -21,6 +22,7 @@ futures-util = { workspace = true }
 rand = { workspace = true }
 socket2 = { workspace = true }
 serde_json = { workspace = true, optional = true }
+rusqlite = { version = "0.32", optional = true, features = ["bundled"] }
 reqwest = { version = "0.12", optional = true, default-features = false, features = ["rustls-tls", "json"] }
 thiserror = { workspace = true }
 tokio = { workspace = true }

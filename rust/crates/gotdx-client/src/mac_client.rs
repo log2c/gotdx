@@ -659,6 +659,10 @@ impl Client {
             current = current.saturating_add(u32::from(page));
             remaining = remaining.saturating_sub(u32::from(page));
         }
+        #[cfg(feature = "futures-calendar")]
+        if let Some(path) = self.inner().options.futures_calendar_path.as_deref() {
+            crate::futures_calendar::resolve_mac_futures_date_times(&mut out, code, path)?;
+        }
         Ok(out)
     }
 

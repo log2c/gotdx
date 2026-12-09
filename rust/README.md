@@ -11,10 +11,10 @@
 - async API 与可选 blocking API；
 - M3 扩展市场：Ex 登录/服务信息/数量/分类/列表/报价/K 线/历史成交/分时/抽样/板块/映射/表格/文件/实验协议，以及 Ex/Goods 高阶入口；
 - M4 MAC 协议族：板块/成分/动态字段报价/单只与批量报价/逐笔/竞价/分时/K 线/资金流/服务信息/文件/市场监控；
-- M5：ICFQS TQLEX HTTP 客户端（feature `icfqs`）与 Redis 缓存基座（独立 crate `gotdx-cache`）；
+- M5：ICFQS TQLEX HTTP 客户端（feature `icfqs`）、Redis 缓存基座（独立 crate `gotdx-cache`）与期货交易日历修正（feature `futures-calendar`，默认开启）；
 - 43 个协议夹具（请求字节 + 真实响应帧 + Go 解析结果），由 Rust 测试逐字段对比；全部 14 个 parity 家族已标记 ported/not_applicable（见 STATUS）。
 
-尚未覆盖：Web Viewer、期货交易日历、缓存层全能力族；这些项在 STATUS/README 中单独说明。它们已在 `parity/families.toml` 中标记为 deferred。
+尚未覆盖：Web Viewer、图表抽样完整真实夹具、Go cache 的全部能力族；这些项在 STATUS/README 中单独说明。它们已在 `parity/families.toml` 中标记为 deferred。
 
 ## 快速开始
 
@@ -111,9 +111,9 @@ cargo run -p xtask -- check
 ## 限制
 
 - M1 的 rebalance 只更新可达候选集，尚未实现“显著更快节点切换”的完整策略；
-- `StockKLine930` 的 09:30 首线重建、期货交易日历、部分图表抽样真实夹具仍未完成；
+- `StockKLine930` 的 09:30 首线重建已实现；期货交易日历已接入 MAC K 线；部分图表抽样真实夹具仍未完成；
 - Ex/MAC 已有代表性真实夹具，但完整协议矩阵仍需继续补齐；
-- 缓存 crate 已提供 KV/TS 基座、锁/熔断/统计与 K 线能力，尚未覆盖 Go cache 的全部能力族；
+- 缓存 crate 已提供 KV/TS 基座、锁/熔断/统计、主行情 K 线与指数 K 线缓存；Go cache 的其余能力族仍需按同样模式补齐；
 - 图表抽样（`get_chart_sampling`）的真实响应夹具未捕获成功，目前由请求/解析单元测试覆盖；
 - 期货日历、Web Viewer 与缓存全能力族仍在后续路线中，`STATUS.md` 会持续更新；
 - blocking 客户端不能在已有 Tokio runtime 内调用，会返回明确错误。

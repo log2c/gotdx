@@ -13,6 +13,8 @@ pub mod client;
 mod conn;
 pub mod error;
 pub mod ex_client;
+#[cfg(feature = "futures-calendar")]
+pub mod futures_calendar;
 mod generated;
 mod guard;
 pub mod high;

@@ -44,6 +44,7 @@ pub struct ClientOptions {
     pub guard_enabled: bool,
     pub guard_fail_threshold: u32,
     pub guard_open_timeout: Duration,
+    pub futures_calendar_path: Option<String>,
 }
 
 impl ClientOptions {
@@ -73,6 +74,7 @@ impl ClientOptions {
             guard_enabled: true,
             guard_fail_threshold: 5,
             guard_open_timeout: Duration::from_secs(5),
+            futures_calendar_path: None,
         };
         match mode {
             Mode::Main => {}
@@ -204,8 +206,12 @@ impl ClientBuilder {
         self.timeout_secs(seconds)
     }
 
-    /// Futures calendar path is accepted for API parity; it is not used yet.
-    pub fn futures_calendar_path(self, _path: impl Into<String>) -> Self {
+    /// Sets the SQLite futures trade-calendar path used by MAC K-lines.
+    pub fn futures_calendar_path(mut self, path: impl Into<String>) -> Self {
+        let path = path.into();
+        if !path.trim().is_empty() {
+            self.options.futures_calendar_path = Some(path);
+        }
         self
     }
 
@@ -258,6 +264,3 @@ impl ClientBuilder {
         crate::Client::from_options(self.options)
     }
 }
-
-/// Go-compatible functional option placeholder.
-pub type Option = fn(ClientOptions) -> ClientOptions;

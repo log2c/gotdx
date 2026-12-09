@@ -130,7 +130,7 @@ name = "client-files"
 status = "ported"
 rust_module = "gotdx-client"
 min_coverage = 0.4
-reason = "F10/file/block/table helpers ported; futures calendar path remains a no-op."
+reason = "F10/file/block/table helpers ported; futures calendar path is wired into MAC K-lines."
 globs = ["client_company.go", "client_extras.go", "block.go", "futures_calendar.go"]
 
 [[family]]
